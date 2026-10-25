@@ -1,0 +1,13 @@
+# UI Design System (Linear / Vercel Monochrome)
+- **Banned**: Purple/blue AI gradients, neon shadows, floating robot icons, generic Bootstrap-style cards.
+- **Surface Palette**:
+  - Main App Background: `bg-zinc-950`
+  - Elevated Card / Sidebar: `bg-zinc-900/60` with `border border-zinc-800` (strictly `1px solid`)
+  - Hover States: `hover:bg-zinc-800/60 hover:border-zinc-700 transition-colors`
+- **Typography**:
+  - Primary Text: `text-zinc-100` | Muted Text: `text-zinc-400`
+  - Metrics, Scores, Percentages, Token Counts: Always use `font-mono` (`Geist Mono`).
+- **Semantic Accents**:
+  - High Match / Strong STAR Score: `text-emerald-400 bg-emerald-500/10 border-emerald-500/20`
+  - Skill Gap / Warning: `text-amber-400 bg-amber-500/10 border-amber-500/20`
+  - Critical Missing / Error: `text-rose-400 bg-rose-500/10 border-rose-500/20`

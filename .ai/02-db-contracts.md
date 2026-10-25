@@ -1,0 +1,7 @@
+# Database Schema Contracts (MongoDB Atlas)
+Always use `mongoose.models.X || mongoose.model('X', schema)`.
+
+- **User (`users`)**: `_id`, `name: str`, `email: str (unique)`, `passwordHash: str`, `role: 'user'|'admin'`, `targetRole?: str`, `refreshTokenHash?: str`, `timestamps`[cite: 25, 34].
+- **Resume (`resumes`)**: `_id`, `userId: ObjectId->User`, `title: str`, `targetRole: str`, `rawText: str`, `parsedData: { skills: str[], experience: {company, role, duration, bullets: str[]}[], education: {institution, degree, year}[] }`, `atsScore?: num`, `embeddingVector?: num[]`, `timestamps`[cite: 25, 28, 34].
+- **MockInterview (`mock_interviews`)**: `_id`, `userId: ObjectId->User`, `jobRole: str`, `status: 'active'|'completed'`, `turns: {role: 'ai'|'candidate', content: str, timestamp: Date}[]`, `overallScore?: num`, `starRubric?: {situation: num, task: num, action: num, result: num}`, `feedbackSummary?: str`, `timestamps`[cite: 25, 28, 35].
+- **Roadmap (`roadmaps`)**: `_id`, `userId: ObjectId->User`, `targetRole: str`, `matchPercentage: num`, `missingSkills: {skill: str, tier: 'baseline'|'differentiator', rationale: str, miniProject: str, interviewPitch: str}[]`, `weeklySprints: {week: num, focus: str, deliverable: str}[]`, `timestamps`.
