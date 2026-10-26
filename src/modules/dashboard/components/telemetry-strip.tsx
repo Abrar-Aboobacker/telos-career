@@ -14,14 +14,16 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
       icon: Target,
       isMono: false,
       accent: "text-foreground",
+      badge: "LIVE TRACK",
     },
     {
       label: "ATS VECTOR MATCH",
       value: `${telemetry?.vectorMatch ?? 82}%`,
-      subtext: "Semantic similarity against JD",
+      subtext: "Cosine similarity against target JD",
       icon: FileCheck2,
       isMono: true,
       accent: "text-emerald-500 dark:text-emerald-400",
+      badge: "+4.2% vs avg",
     },
     {
       label: "DIFFERENTIATOR GAPS",
@@ -30,6 +32,7 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
       icon: GitPullRequestDraft,
       isMono: true,
       accent: "text-amber-500 dark:text-amber-400",
+      badge: "2 MILESTONES",
     },
     {
       label: "STAR RUBRIC AVG",
@@ -38,6 +41,7 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
       icon: Flame,
       isMono: true,
       accent: "text-emerald-500 dark:text-emerald-400",
+      badge: "SIMULATED",
     },
   ];
 
@@ -48,20 +52,34 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
         return (
           <div
             key={idx}
-            className="bg-card border border-border p-4 rounded-lg relative overflow-hidden backdrop-blur-sm transition-colors shadow-xs"
+            className="group relative bg-card border border-border p-4 rounded-lg overflow-hidden transition-all duration-200 hover:border-foreground/20 hover:shadow-sm"
           >
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-[10px] font-mono tracking-wider">{m.label}</span>
-              <Icon className="h-3.5 w-3.5" />
+            {/* Subtle Linear top border glow */}
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-foreground/10 to-transparent group-hover:via-foreground/20 transition-all" />
+
+            <div className="flex items-center justify-between text-muted-foreground mb-2.5">
+              <span className="text-[10px] font-mono tracking-wider font-medium uppercase">
+                {m.label}
+              </span>
+              <Icon className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
             </div>
+
             <div
-              className={`text-xl font-semibold tracking-tight ${m.accent} ${
+              className={`text-2xl font-semibold tracking-tight ${m.accent} ${
                 m.isMono ? "font-mono" : "truncate"
               }`}
             >
               {m.value}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1 truncate">{m.subtext}</p>
+
+            <div className="flex items-center justify-between mt-2 pt-2 border-t border-border/50">
+              <p className="text-[11px] text-muted-foreground truncate">{m.subtext}</p>
+              {m.badge && (
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0">
+                  {m.badge}
+                </span>
+              )}
+            </div>
           </div>
         );
       })}
