@@ -16,10 +16,8 @@ export function ThemeToggle() {
     () => false
   );
 
-  // Global "d" keyboard shortcut listener to toggle dark/light mode
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if user is currently typing in an input, textarea, or contentEditable element
       const target = e.target as HTMLElement;
       if (
         target.tagName === "INPUT" ||
@@ -76,3 +74,5 @@ export function ThemeToggle() {
     </Button>
   );
 }
+
+export default ThemeToggle;

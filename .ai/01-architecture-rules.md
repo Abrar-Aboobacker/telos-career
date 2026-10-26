@@ -25,6 +25,11 @@
    - Never import Mongoose models directly into Route Handlers or Page views.
    - Always apply `.lean()` on read-only queries for optimal memory and throughput.
 
-4. **Type Safety & Imports**:
+4. **Type Safety & Single Source of Truth (No Duplicate Files)**:
    - Zero `any` types. Export inferred Zod types (`z.infer<typeof schema>`).
    - Use `@/` path alias pointing to `src/`.
+   - **STRICT ANTI-DUPLICATION RULE**: Never create legacy `src/lib/`, `src/components/`, or `src/types/` root folders.
+     - Universal utilities, database helpers, models, and shared UI primitives live ONLY in `src/shared/`.
+     - Feature-specific code lives ONLY in `src/modules/<feature>/`.
+     - `src/app/` is strictly for thin routing and page mounting shells.
+     - Duplicating identical files across both `src/lib/` and `src/modules/` is strictly prohibited.
