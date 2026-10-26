@@ -13,7 +13,7 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
       subtext: "Primary track target",
       icon: Target,
       isMono: false,
-      accent: "text-zinc-100",
+      accent: "text-foreground",
     },
     {
       label: "ATS VECTOR MATCH",
@@ -21,7 +21,7 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
       subtext: "Semantic similarity against JD",
       icon: FileCheck2,
       isMono: true,
-      accent: "text-emerald-400",
+      accent: "text-emerald-500 dark:text-emerald-400",
     },
     {
       label: "DIFFERENTIATOR GAPS",
@@ -29,7 +29,7 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
       subtext: "High-ROI interview leverage skills",
       icon: GitPullRequestDraft,
       isMono: true,
-      accent: "text-amber-400",
+      accent: "text-amber-500 dark:text-amber-400",
     },
     {
       label: "STAR RUBRIC AVG",
@@ -37,7 +37,7 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
       subtext: "Situation, Task, Action, Result",
       icon: Flame,
       isMono: true,
-      accent: "text-emerald-400",
+      accent: "text-emerald-500 dark:text-emerald-400",
     },
   ];
 
@@ -48,9 +48,9 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
         return (
           <div
             key={idx}
-            className="bg-zinc-900/50 border border-zinc-800 p-4 rounded-lg relative overflow-hidden backdrop-blur-sm"
+            className="bg-card border border-border p-4 rounded-lg relative overflow-hidden backdrop-blur-sm transition-colors shadow-xs"
           >
-            <div className="flex items-center justify-between text-zinc-500 mb-2">
+            <div className="flex items-center justify-between text-muted-foreground mb-2">
               <span className="text-[10px] font-mono tracking-wider">{m.label}</span>
               <Icon className="h-3.5 w-3.5" />
             </div>
@@ -61,7 +61,7 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
             >
               {m.value}
             </div>
-            <p className="text-[11px] text-zinc-500 mt-1 truncate">{m.subtext}</p>
+            <p className="text-[11px] text-muted-foreground mt-1 truncate">{m.subtext}</p>
           </div>
         );
       })}
