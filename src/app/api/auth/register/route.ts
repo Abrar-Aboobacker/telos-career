@@ -1,13 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
-import connectDB from "@/lib/db";
-import User from "@/lib/models/user.model";
-import { registerSchema } from "@/lib/validators/auth.validator";
-import {
-  signAccessToken,
-  signRefreshToken,
-  setAuthCookies,
-} from "@/lib/auth/tokens";
+import { registerSchema } from "@/modules/auth/validators/auth.validator";
+import { AuthService } from "@/modules/auth/services/auth.service";
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,60 +14,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, password, targetRole } = parsed.data;
-
-    await connectDB();
-
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return NextResponse.json(
-        { error: "An account with this email already exists" },
-        { status: 400 }
-      );
-    }
-
-    const passwordHash = await bcrypt.hash(password, 10);
-
-    const user = await User.create({
-      name,
-      email,
-      passwordHash,
-      role: "user",
-      targetRole,
-    });
-
-    const accessToken = await signAccessToken({
-      userId: user._id.toString(),
-      email: user.email,
-      role: user.role,
-    });
-
-    const refreshToken = await signRefreshToken({
-      userId: user._id.toString(),
-    });
-
-    user.refreshTokenHash = await bcrypt.hash(refreshToken, 10);
-    await user.save();
-
-    await setAuthCookies(accessToken, refreshToken);
-
-    return NextResponse.json(
-      {
-        user: {
-          id: user._id.toString(),
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          targetRole: user.targetRole,
-        },
-      },
-      { status: 201 }
-    );
+    const user = await AuthService.register(parsed.data);
+    return NextResponse.json({ user }, { status: 201 });
   } catch (error) {
-    console.error("Register Error:", error);
-    return NextResponse.json(
-      { error: "Internal server error occurred during registration" },
-      { status: 500 }
-    );
+    const message = error instanceof Error ? error.message : "Registration failed";
+    const status = message.includes("already exists") ? 400 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 }

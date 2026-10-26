@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import connectDB from "@/lib/db";
-import User from "@/lib/models/user.model";
-import { verifyAccessToken } from "@/lib/auth/tokens";
+import { verifyAccessToken } from "@/shared/lib/tokens";
+import { UserRepository } from "@/modules/auth/repositories/user.repository";
 
 export async function GET(req: NextRequest) {
   try {
     const accessToken = req.cookies.get("accessToken")?.value;
-
     if (!accessToken) {
       return NextResponse.json(
         { error: "Unauthorized: No access token provided" },
@@ -22,9 +20,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    await connectDB();
-
-    const user = await User.findById(payload.userId).select("-passwordHash -refreshTokenHash");
+    const user = await UserRepository.findProfileById(payload.userId);
     if (!user) {
       return NextResponse.json(
         { error: "User profile not found" },
@@ -47,10 +43,7 @@ export async function GET(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.error("Get Current User Error:", error);
-    return NextResponse.json(
-      { error: "Internal server error occurred retrieving profile" },
-      { status: 500 }
-    );
+    const message = error instanceof Error ? error.message : "Error retrieving user profile";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

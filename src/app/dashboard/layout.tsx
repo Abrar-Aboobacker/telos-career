@@ -1,10 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { verifyAccessToken, verifyRefreshToken } from "@/lib/auth/tokens";
-import connectDB from "@/lib/db";
-import User from "@/lib/models/user.model";
-import { DashboardSidebar } from "@/components/dashboard/sidebar";
-import { DashboardHeader } from "@/components/dashboard/header";
+import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
+import { UserRepository } from "@/modules/auth/repositories/user.repository";
+import { DashboardSidebar } from "@/modules/dashboard/components/sidebar";
+import { DashboardHeader } from "@/modules/dashboard/components/header";
 
 export default async function DashboardLayout({
   children,
@@ -19,40 +18,32 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  let userData: { name?: string; email?: string; targetRole?: string } | undefined;
   let userId: string | undefined;
 
   if (accessToken) {
     const payload = await verifyAccessToken(accessToken);
-    if (payload?.userId) {
-      userId = payload.userId;
-    }
+    if (payload?.userId) userId = payload.userId;
   }
 
   if (!userId && refreshToken) {
     const payload = await verifyRefreshToken(refreshToken);
-    if (payload?.userId) {
-      userId = payload.userId;
-    }
+    if (payload?.userId) userId = payload.userId;
   }
 
   if (!userId && !refreshToken) {
     redirect("/login");
   }
 
+  let userData: { name?: string; email?: string; targetRole?: string } | undefined;
+
   if (userId) {
-    try {
-      await connectDB();
-      const user = await User.findById(userId).select("name email targetRole").lean();
-      if (user) {
-        userData = {
-          name: user.name,
-          email: user.email,
-          targetRole: user.targetRole,
-        };
-      }
-    } catch (e) {
-      console.error("Dashboard layout user fetch error:", e);
+    const user = await UserRepository.findProfileById(userId);
+    if (user) {
+      userData = {
+        name: user.name,
+        email: user.email,
+        targetRole: user.targetRole,
+      };
     }
   }
 
