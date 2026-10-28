@@ -13,9 +13,20 @@ export interface IEducation {
   year: string;
 }
 
+export interface IProject {
+  name: string;
+  role?: string;
+  duration?: string;
+  description: string;
+  bullets?: string[];
+  technologies?: string[];
+  link?: string;
+}
+
 export interface IParsedData {
   skills: string[];
   experience: IExperience[];
+  projects?: IProject[];
   education: IEducation[];
 }
 
@@ -41,6 +52,19 @@ const ExperienceSchema = new Schema<IExperience>(
   { _id: false }
 );
 
+const ProjectSchema = new Schema<IProject>(
+  {
+    name: { type: String, required: true },
+    role: { type: String },
+    duration: { type: String },
+    description: { type: String, default: "" },
+    bullets: { type: [String], default: [] },
+    technologies: { type: [String], default: [] },
+    link: { type: String },
+  },
+  { _id: false }
+);
+
 const EducationSchema = new Schema<IEducation>(
   {
     institution: { type: String, required: true },
@@ -54,6 +78,7 @@ const ParsedDataSchema = new Schema<IParsedData>(
   {
     skills: { type: [String], default: [] },
     experience: { type: [ExperienceSchema], default: [] },
+    projects: { type: [ProjectSchema], default: [] },
     education: { type: [EducationSchema], default: [] },
   },
   { _id: false }

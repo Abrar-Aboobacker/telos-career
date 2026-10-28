@@ -1,10 +1,10 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import connectDB from "../lib/db";
-import User from "../lib/models/user.model";
-import Resume from "../lib/models/resume.model";
-import Roadmap from "../lib/models/roadmap.model";
-import MockInterview from "../lib/models/interview.model";
+import connectDB from "@/shared/database/db";
+import User from "@/shared/models/user.model";
+import Resume from "@/shared/models/resume.model";
+import Roadmap from "@/shared/models/roadmap.model";
+import MockInterview from "@/shared/models/interview.model";
 
 const TEST_EMAIL = "demo@teloscareer.dev";
 

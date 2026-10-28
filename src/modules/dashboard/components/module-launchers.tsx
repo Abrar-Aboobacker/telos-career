@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Sparkles, ArrowUpRight, FileCheck2, ChevronRight, Mic, Compass } from "lucide-react";
-import { Button } from "@/shared/components/ui/button";
+import { buttonVariants } from "@/shared/components/ui/button";
 
 export function ModuleLaunchers() {
   return (
@@ -45,17 +45,17 @@ export function ModuleLaunchers() {
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               <span>2 Sprints Queued</span>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              className="h-8 text-xs border-border text-foreground hover:bg-muted font-medium"
+            <Link
+              href="/dashboard/delta"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "h-8 text-xs border-border text-foreground hover:bg-muted font-medium",
+              })}
             >
-              <Link href="/dashboard/delta">
-                View Roadmap
-                <ChevronRight className="ml-1 h-3 w-3" />
-              </Link>
-            </Button>
+              View Roadmap
+              <ChevronRight className="ml-1 h-3 w-3" />
+            </Link>
           </div>
         </div>
 
@@ -87,17 +87,17 @@ export function ModuleLaunchers() {
               <Sparkles className="h-3 w-3" />
               <span>Score: 88/100</span>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              className="h-8 text-xs border-border text-foreground hover:bg-muted font-medium"
+            <Link
+              href="/dashboard/craft"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "h-8 text-xs border-border text-foreground hover:bg-muted font-medium",
+              })}
             >
-              <Link href="/dashboard/craft">
-                Open Studio
-                <ChevronRight className="ml-1 h-3 w-3" />
-              </Link>
-            </Button>
+              Open Studio
+              <ChevronRight className="ml-1 h-3 w-3" />
+            </Link>
           </div>
         </div>
 
@@ -129,16 +129,16 @@ export function ModuleLaunchers() {
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>Turn: 8.3 STAR</span>
             </div>
-            <Button
-              size="sm"
-              asChild
-              className="h-8 text-xs font-medium"
+            <Link
+              href="/dashboard/sim"
+              className={buttonVariants({
+                size: "sm",
+                className: "h-8 text-xs font-medium",
+              })}
             >
-              <Link href="/dashboard/sim">
-                Start Simulation
-                <ChevronRight className="ml-1 h-3 w-3" />
-              </Link>
-            </Button>
+              Start Simulation
+              <ChevronRight className="ml-1 h-3 w-3" />
+            </Link>
           </div>
         </div>
       </div>

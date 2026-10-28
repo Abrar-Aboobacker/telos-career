@@ -5,6 +5,8 @@ import { UserRepository } from "@/modules/auth/repositories/user.repository";
 import { DashboardSidebar } from "@/modules/dashboard/components/sidebar";
 import { DashboardHeader } from "@/modules/dashboard/components/header";
 
+export const instant = false;
+
 export default async function DashboardLayout({
   children,
 }: {

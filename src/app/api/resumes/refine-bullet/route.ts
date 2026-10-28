@@ -41,14 +41,17 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        success: true,
+        analysis: refined.analysis,
+        suggestions: refined.suggestions,
         data: refined,
+        success: true,
       },
       { status: 200 }
     );
   } catch (error) {
     console.error("Refine Bullet Route Error:", error);
-    const message = error instanceof Error ? error.message : "Failed to refine bullet point";
+    const message =
+      error instanceof Error ? error.message : "Failed to refine bullet point";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 import { coverLetterInputSchema } from "@/modules/craft/validators/cover-letter.validator";
 import { generateCoverLetter } from "@/modules/craft/services/cover-letter.service";
-import connectDB from "@/shared/database/db";
-import CoverLetter from "@/shared/models/cover-letter.model";
-import Resume from "@/shared/models/resume.model";
+import { CoverLetterRepository } from "@/modules/craft/repositories/cover-letter.repository";
+import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
 
 export async function POST(req: NextRequest) {
   try {
@@ -42,14 +41,11 @@ export async function POST(req: NextRequest) {
 
     const { companyName, jobDescription, targetRole, resumeData } = parsed.data;
 
-    await connectDB();
-
-    // If resumeData was not directly supplied in payload, attempt to load user's saved resume
     let finalResumeData = resumeData;
     if (!finalResumeData) {
-      const userResume = await Resume.findOne({ userId }).lean();
+      const userResume = await ResumeRepository.getByUserId(userId);
       if (userResume?.parsedData) {
-        finalResumeData = userResume.parsedData as Record<string, unknown>;
+        finalResumeData = userResume.parsedData as unknown as Record<string, unknown>;
       }
     }
 
@@ -59,7 +55,7 @@ export async function POST(req: NextRequest) {
       companyName
     );
 
-    const doc = await CoverLetter.create({
+    const doc = await CoverLetterRepository.create({
       userId,
       companyName,
       targetRole: targetRole || "Software Engineer",
@@ -77,7 +73,8 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error("Cover Letter Route Error:", error);
-    const message = error instanceof Error ? error.message : "Failed to generate cover letter";
+    const message =
+      error instanceof Error ? error.message : "Failed to generate cover letter";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

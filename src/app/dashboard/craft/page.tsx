@@ -1,10 +1,12 @@
 import { cookies } from "next/headers";
 import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
-import connectDB from "@/shared/database/db";
-import Resume from "@/shared/models/resume.model";
-import User from "@/shared/models/user.model";
 import { ParsedResume } from "@/modules/craft/validators/resume.validator";
 import { SplitStudioContainer } from "@/modules/craft/containers/split-studio.container";
+import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
+import connectDB from "@/shared/database/db";
+import User from "@/shared/models/user.model";
+
+export const instant = false;
 
 const DEFAULT_RESUME: ParsedResume = {
   personalInfo: {
@@ -52,6 +54,18 @@ const DEFAULT_RESUME: ParsedResume = {
       ],
     },
   ],
+  projects: [
+    {
+      name: "Distributed Vector ATS Engine",
+      role: "Creator",
+      duration: "2024",
+      description: "Deterministic ATS parsing and semantic resume match scorer.",
+      bullets: [
+        "Parsed raw multi-page PDFs with zero hallucination using Gemini 2.0 and cosine similarity indexing.",
+      ],
+      technologies: ["Next.js", "TypeScript", "MongoDB", "Gemini 2.0 Flash"],
+    },
+  ],
   education: [
     {
       institution: "University of Calicut",
@@ -84,7 +98,7 @@ export default async function CraftStudioPage() {
     await connectDB();
     const [userDoc, resumeDoc] = await Promise.all([
       User.findById(userId).select("targetRole").lean(),
-      Resume.findOne({ userId }).sort({ updatedAt: -1 }).lean(),
+      ResumeRepository.getByUserId(userId),
     ]);
 
     if (userDoc?.targetRole) {
@@ -109,6 +123,7 @@ export default async function CraftStudioPage() {
           duration: e.duration,
           bullets: e.bullets,
         })) || DEFAULT_RESUME.experience,
+        projects: (resumeDoc.parsedData.projects as unknown as ParsedResume["projects"]) || DEFAULT_RESUME.projects,
         education: resumeDoc.parsedData.education?.map((e) => ({
           institution: e.institution,
           degree: e.degree,

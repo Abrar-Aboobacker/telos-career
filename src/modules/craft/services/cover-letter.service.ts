@@ -1,11 +1,34 @@
+import dns from "node:dns";
 import { GoogleGenAI } from "@google/genai";
+
+if (typeof dns.setDefaultResultOrder === "function") {
+  dns.setDefaultResultOrder("ipv4first");
+}
+
+const CANDIDATE_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
+  "gemini-flash-latest",
+];
 
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY environment variable is not defined");
   }
-  return new GoogleGenAI({ apiKey });
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      timeout: 30000,
+      retryOptions: {
+        attempts: 3,
+        initialDelay: 0.5,
+        httpStatusCodes: [408, 429, 500, 502, 503, 504],
+      },
+    },
+  });
 }
 
 const COVER_LETTER_SYSTEM_PROMPT = `You are a world-class executive career coach and tech hiring consultant.
@@ -46,24 +69,32 @@ ${resumeContext}
 
 Generate the 3-paragraph cover letter following all instructions.`;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
-    contents: [
-      {
-        role: "user",
-        parts: [{ text: userPrompt }],
-      },
-    ],
-    config: {
-      systemInstruction: COVER_LETTER_SYSTEM_PROMPT,
-      temperature: 0.3,
-    },
-  });
+  let lastError: unknown;
 
-  const letter = response.text?.trim();
-  if (!letter) {
-    throw new Error("Gemini returned an empty cover letter response");
+  for (const model of CANDIDATE_MODELS) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: userPrompt }],
+          },
+        ],
+        config: {
+          systemInstruction: COVER_LETTER_SYSTEM_PROMPT,
+          temperature: 0.3,
+        },
+      });
+
+      const letter = response.text?.trim();
+      if (letter) {
+        return letter;
+      }
+    } catch (err: unknown) {
+      lastError = err;
+    }
   }
 
-  return letter;
+  throw lastError || new Error("Failed to generate cover letter with candidate Gemini models");
 }

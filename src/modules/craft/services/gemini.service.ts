@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import { GoogleGenAI } from "@google/genai";
 import { parsedResumeSchema, ParsedResume } from "@/modules/craft/validators/resume.validator";
 import {
@@ -6,12 +7,56 @@ import {
   BulletInput,
 } from "@/modules/craft/validators/bullet.validator";
 
+// Prevent IPv6 connection timeouts on Node undici fetch
+if (typeof dns.setDefaultResultOrder === "function") {
+  dns.setDefaultResultOrder("ipv4first");
+}
+
+const CANDIDATE_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
+  "gemini-flash-latest",
+];
+
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY environment variable is not defined");
   }
-  return new GoogleGenAI({ apiKey });
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      timeout: 30000,
+      retryOptions: {
+        attempts: 3,
+        initialDelay: 0.5,
+        httpStatusCodes: [408, 429, 500, 502, 503, 504],
+      },
+    },
+  });
+}
+
+async function generateWithFallback(
+  ai: GoogleGenAI,
+  params: Parameters<typeof ai.models.generateContent>[0]
+) {
+  let lastError: unknown;
+  for (const model of CANDIDATE_MODELS) {
+    try {
+      const response = await ai.models.generateContent({
+        ...params,
+        model,
+      });
+      if (response.text) {
+        return response;
+      }
+    } catch (err: unknown) {
+      lastError = err;
+    }
+  }
+  throw lastError || new Error("All candidate Gemini models failed to generate content");
 }
 
 const RESUME_PARSER_SYSTEM_PROMPT = `You are a deterministic, zero-hallucination ATS resume parser.
@@ -24,6 +69,7 @@ Rules:
    - skills: list of all technical/professional skills mentioned.
    - categorizedSkills: organize skills into languages, frameworks, and developerTools.
    - experience: list of { company, role, duration, bullets: string[] }. Keep bullets faithful to source text.
+   - projects: list of { name, description, bullets: string[], link?: string }.
    - education: list of { institution, degree, year }.
 4. Output MUST be valid JSON adhering strictly to the required schema.`;
 
@@ -41,13 +87,21 @@ Rules:
    - "bullet": Complete polished bullet string starting with a strong past-tense action verb.
    - "xyz_breakdown": { "accomplished": "X", "measured_by": "Y", "action": "Z" }.
 4. Never invent ridiculous or impossible numbers (e.g., "1000% faster"). Use credible, industry-standard metrics and placeholders (e.g., "reducing query latency by ~35%", "cutting API round-trips by 40%", "saving 6+ dev hours weekly").
-5. Output MUST be strict JSON conforming to the schema.`;
+5. Output format must be strict JSON:
+{
+  "analysis": "1-sentence diagnostic",
+  "suggestions": [
+    { "type": "metric_driven", "bullet": "...", "xyz_breakdown": { "accomplished": "...", "measured_by": "...", "action": "..." } },
+    { "type": "technical_leadership", "bullet": "...", "xyz_breakdown": { "accomplished": "...", "measured_by": "...", "action": "..." } },
+    { "type": "architecture_scale", "bullet": "...", "xyz_breakdown": { "accomplished": "...", "measured_by": "...", "action": "..." } }
+  ]
+}`;
 
 export async function parseResumeToJSON(rawText: string): Promise<ParsedResume> {
   const ai = getGeminiClient();
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-pro",
+  const response = await generateWithFallback(ai, {
+    model: CANDIDATE_MODELS[0],
     contents: [
       {
         role: "user",
@@ -95,8 +149,8 @@ ${skillsContext}
 
 Please analyze and generate 3 refined Google XYZ formula variants adhering to the JSON schema.`;
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
+  const response = await generateWithFallback(ai, {
+    model: CANDIDATE_MODELS[0],
     contents: [
       {
         role: "user",
@@ -116,5 +170,19 @@ Please analyze and generate 3 refined Google XYZ formula variants adhering to th
   }
 
   const parsedJson = JSON.parse(responseText);
+  if (parsedJson?.suggestions && !Array.isArray(parsedJson.suggestions)) {
+    parsedJson.suggestions = Object.entries(
+      parsedJson.suggestions as Record<string, Record<string, unknown>>
+    ).map(([key, val]) => ({
+      type: val?.type || key,
+      bullet: val?.bullet || (typeof val === "string" ? val : ""),
+      xyz_breakdown: val?.xyz_breakdown || {
+        accomplished: "",
+        measured_by: "",
+        action: "",
+      },
+    }));
+  }
+
   return refinedBulletOutputSchema.parse(parsedJson);
 }

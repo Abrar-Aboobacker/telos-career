@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 import { parseResumeToJSON } from "@/modules/craft/services/gemini.service";
-import connectDB from "@/shared/database/db";
-import Resume from "@/shared/models/resume.model";
+import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,12 +9,10 @@ export async function POST(req: NextRequest) {
     const refreshToken = req.cookies.get("refreshToken")?.value;
 
     let userId: string | undefined;
-
     if (accessToken) {
       const accessPayload = await verifyAccessToken(accessToken);
       if (accessPayload?.userId) userId = accessPayload.userId;
     }
-
     if (!userId && refreshToken) {
       const refreshPayload = await verifyRefreshToken(refreshToken);
       if (refreshPayload?.userId) userId = refreshPayload.userId;
@@ -38,33 +35,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cleanRole = (targetRole && typeof targetRole === "string" ? targetRole.trim() : "") || "Full Stack AI Engineer";
+    const cleanRole =
+      (targetRole && typeof targetRole === "string" ? targetRole.trim() : "") ||
+      "Full Stack AI Engineer";
 
-    // Call Gemini with strict zero-hallucination prompt
     const parsedData = await parseResumeToJSON(rawText);
-
-    await connectDB();
 
     const title = parsedData.personalInfo?.name
       ? `${parsedData.personalInfo.name} - ${cleanRole}`
       : `${cleanRole} Resume`;
 
-    // Upsert or create user's resume
-    const updatedResume = await Resume.findOneAndUpdate(
-      { userId },
-      {
-        userId,
-        title,
-        targetRole: cleanRole,
-        rawText,
-        parsedData: {
-          skills: parsedData.skills || [],
-          experience: parsedData.experience || [],
-          education: parsedData.education || [],
-        },
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
+    const updatedResume = await ResumeRepository.upsertResume(userId, {
+      title,
+      targetRole: cleanRole,
+      rawText,
+      parsedData,
+    });
 
     return NextResponse.json(
       {
@@ -76,6 +62,7 @@ export async function POST(req: NextRequest) {
           parsedData: updatedResume.parsedData,
           personalInfo: parsedData.personalInfo,
           categorizedSkills: parsedData.categorizedSkills,
+          projects: parsedData.projects || [],
           updatedAt: updatedResume.updatedAt,
         },
       },
@@ -83,7 +70,8 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error("Resume Structure Route Error:", error);
-    const message = error instanceof Error ? error.message : "Failed to structure resume";
+    const message =
+      error instanceof Error ? error.message : "Failed to structure resume";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -39,26 +39,64 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Dynamic import of pdf-parse to avoid top-level test runner / bundling issues
-    const pdfParseModule = await import("pdf-parse");
-    // Handle both default export and standard CommonJS export
-    const pdfParse = (pdfParseModule.default || pdfParseModule) as (
-      buf: Buffer
-    ) => Promise<{ text: string; numpages: number }>;
+    // Dynamic import to support pdf-parse v2 and inlined data worker
+    const [pdfModule, workerModule] = await Promise.all([
+      import("pdf-parse"),
+      import("pdf-parse/worker").catch(() => null),
+    ]);
 
-    let parsedResult;
+    let rawExtracted = "";
+    let pageCount = 1;
+
     try {
-      parsedResult = await pdfParse(buffer);
-    } catch (parseError) {
+      const mod = pdfModule as Record<string, unknown>;
+      if (typeof mod.PDFParse === "function") {
+        const PDFParseClass = mod.PDFParse as {
+          new (opts: { data: Buffer }): {
+            getText: () => Promise<{ text?: string; total?: number }>;
+            destroy: () => Promise<void>;
+          };
+          setWorker: (workerSrc: string) => void;
+        };
+
+        if (workerModule && typeof workerModule.getData === "function") {
+          PDFParseClass.setWorker(workerModule.getData());
+        }
+
+        const parser = new PDFParseClass({ data: buffer });
+        const textResult = await parser.getText();
+        rawExtracted = textResult.text || "";
+        pageCount = textResult.total || 1;
+        await parser.destroy();
+      } else {
+        const parseFn = (mod.default || mod) as (
+          buf: Buffer
+        ) => Promise<{ text: string; numpages: number }>;
+        const parsed = await parseFn(buffer);
+        rawExtracted = parsed.text || "";
+        pageCount = parsed.numpages || 1;
+      }
+    } catch (parseError: unknown) {
       console.error("PDF Parsing Failure:", parseError);
+      const errMsg =
+        parseError instanceof Error ? parseError.message.toLowerCase() : "";
+      const errName =
+        parseError instanceof Error ? parseError.name : "";
+
+      if (errName === "PasswordException" || errMsg.includes("password")) {
+        return NextResponse.json(
+          { error: "Password-protected PDF files are not supported." },
+          { status: 400 }
+        );
+      }
+
       return NextResponse.json(
         { error: "Corrupted or unreadable PDF document." },
         { status: 400 }
       );
     }
 
-    const rawText = cleanExtractedText(parsedResult.text || "");
-    const pageCount = parsedResult.numpages || 1;
+    const rawText = cleanExtractedText(rawExtracted);
 
     if (!rawText || rawText.length === 0) {
       return NextResponse.json(

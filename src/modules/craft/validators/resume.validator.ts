@@ -3,10 +3,10 @@ import { z } from "zod";
 export const personalInfoSchema = z.object({
   name: z.string().default(""),
   email: z.string().default(""),
-  phone: z.string().optional().default(""),
-  linkedin: z.string().optional().default(""),
-  github: z.string().optional().default(""),
-  summary: z.string().optional().default(""),
+  phone: z.string().optional(),
+  linkedin: z.string().optional(),
+  github: z.string().optional(),
+  summary: z.string().optional(),
 });
 
 export const experienceItemSchema = z.object({
@@ -14,6 +14,16 @@ export const experienceItemSchema = z.object({
   role: z.string().default(""),
   duration: z.string().default(""),
   bullets: z.array(z.string()).default([]),
+});
+
+export const projectItemSchema = z.object({
+  name: z.string().default(""),
+  role: z.string().optional(),
+  duration: z.string().optional(),
+  description: z.string().default(""),
+  bullets: z.array(z.string()).default([]),
+  technologies: z.array(z.string()).optional(),
+  link: z.string().optional(),
 });
 
 export const educationItemSchema = z.object({
@@ -33,10 +43,12 @@ export const parsedResumeSchema = z.object({
     })
     .optional(),
   experience: z.array(experienceItemSchema).default([]),
+  projects: z.array(projectItemSchema).optional().default([]),
   education: z.array(educationItemSchema).default([]),
 });
 
 export type ParsedResume = z.infer<typeof parsedResumeSchema>;
 export type PersonalInfo = z.infer<typeof personalInfoSchema>;
 export type ExperienceItem = z.infer<typeof experienceItemSchema>;
+export type ProjectItem = z.infer<typeof projectItemSchema>;
 export type EducationItem = z.infer<typeof educationItemSchema>;
