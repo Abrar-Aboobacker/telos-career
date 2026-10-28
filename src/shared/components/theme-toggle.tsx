@@ -66,7 +66,7 @@ export function ThemeToggle() {
       {isDark ? (
         <Sun className="h-3.5 w-3.5 text-amber-400" />
       ) : (
-        <Moon className="h-3.5 w-3.5 text-zinc-600" />
+        <Moon className="h-3.5 w-3.5 text-muted-foreground" />
       )}
       <kbd className="hidden sm:inline-block px-1 py-0.2 text-[9px] font-mono rounded bg-muted border border-border text-muted-foreground">
         D

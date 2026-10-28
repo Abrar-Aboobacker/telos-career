@@ -78,34 +78,34 @@ export function BulletRefinerModal({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-xl w-full bg-zinc-950 border-l border-zinc-800 p-6 overflow-y-auto text-zinc-100">
-        <SheetHeader className="space-y-1.5 pb-4 border-b border-zinc-800">
+      <SheetContent className="sm:max-w-xl w-full bg-card border-l border-border p-6 overflow-y-auto text-card-foreground">
+        <SheetHeader className="space-y-1.5 pb-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <span className="p-1 rounded bg-zinc-900 text-zinc-100 border border-zinc-700">
+            <span className="p-1 rounded bg-muted text-foreground border border-border">
               <Sparkles className="h-4 w-4" />
             </span>
-            <SheetTitle className="text-sm font-semibold tracking-tight text-zinc-100">
+            <SheetTitle className="text-sm font-semibold tracking-tight text-foreground">
               Google XYZ Bullet Refiner
             </SheetTitle>
           </div>
-          <SheetDescription className="text-xs text-zinc-400">
+          <SheetDescription className="text-xs text-muted-foreground">
             Formula: &ldquo;Accomplished [X] as measured by [Y], by doing [Z]&rdquo;
           </SheetDescription>
         </SheetHeader>
 
         <div className="py-5 space-y-5">
           {/* Original Source */}
-          <div className="p-3.5 rounded-lg bg-zinc-900 border border-zinc-800 space-y-1.5">
-            <span className="text-[10px] font-mono tracking-wider uppercase text-zinc-400 font-medium">
+          <div className="p-3.5 rounded-lg bg-muted/40 border border-border space-y-1.5">
+            <span className="text-[10px] font-mono tracking-wider uppercase text-muted-foreground font-medium">
               CURRENT BULLET POINT
             </span>
-            <p className="text-xs text-zinc-200 leading-relaxed">&ldquo;{originalBullet}&rdquo;</p>
+            <p className="text-xs text-foreground leading-relaxed">&ldquo;{originalBullet}&rdquo;</p>
           </div>
 
           {!result && !loading && (
             <Button
               onClick={handleRefine}
-              className="w-full text-xs h-9 bg-zinc-100 text-zinc-950 hover:bg-zinc-200 font-medium"
+              className="w-full text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/90 font-medium"
             >
               <Sparkles className="mr-1.5 h-3.5 w-3.5" />
               Analyze & Generate 3 XYZ Variations
@@ -114,23 +114,23 @@ export function BulletRefinerModal({
 
           {loading && (
             <div className="p-8 text-center space-y-2.5">
-              <Loader2 className="h-5 w-5 animate-spin mx-auto text-zinc-400" />
-              <p className="text-xs text-zinc-400 font-mono">
+              <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
+              <p className="text-xs text-muted-foreground font-mono">
                 Synthesizing metrics and architectural actions...
               </p>
             </div>
           )}
 
           {error && (
-            <div className="p-3 rounded-md bg-rose-950/40 border border-rose-900/60 text-xs text-rose-300">
+            <div className="p-3 rounded-md bg-destructive/10 border border-destructive/20 text-xs text-destructive">
               {error}
             </div>
           )}
 
           {result && (
             <div className="space-y-4">
-              <div className="p-3 rounded-md bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">
-                <span className="font-semibold text-zinc-100 font-mono">Diagnosis: </span>
+              <div className="p-3 rounded-md bg-muted/40 border border-border text-xs text-foreground">
+                <span className="font-semibold text-foreground font-mono">Diagnosis: </span>
                 {result.analysis}
               </div>
 

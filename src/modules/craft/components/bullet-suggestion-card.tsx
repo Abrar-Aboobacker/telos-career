@@ -37,16 +37,16 @@ export function BulletSuggestionCard({
   };
 
   return (
-    <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800 space-y-2.5 transition-all hover:border-zinc-700">
+    <div className="p-4 rounded-lg bg-card border border-border space-y-2.5 transition-all hover:border-foreground/30 shadow-xs">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-medium border border-zinc-700 uppercase tracking-wider">
+        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted text-muted-foreground font-medium border border-border uppercase tracking-wider">
           {meta.badge}
         </span>
         <Button
           size="sm"
           onClick={onApply}
           disabled={isApplied}
-          className="h-7 px-2.5 text-[11px] font-medium bg-zinc-100 text-zinc-900 hover:bg-zinc-200 disabled:opacity-50"
+          className="h-7 px-2.5 text-[11px] font-medium bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {isApplied ? (
             <>
@@ -62,22 +62,22 @@ export function BulletSuggestionCard({
         </Button>
       </div>
 
-      <p className="text-xs text-zinc-100 font-medium leading-relaxed">
+      <p className="text-xs text-foreground font-medium leading-relaxed">
         &ldquo;{item.bullet}&rdquo;
       </p>
 
       {/* XYZ Breakdown pills */}
-      <div className="pt-2 border-t border-zinc-800/80 grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px] font-mono text-zinc-400">
-        <div className="truncate bg-zinc-950/60 p-1.5 rounded border border-zinc-800/50">
-          <span className="text-zinc-200 font-semibold">[X] Accomplished: </span>
+      <div className="pt-2 border-t border-border grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px] font-mono text-muted-foreground">
+        <div className="truncate bg-muted/40 p-1.5 rounded border border-border">
+          <span className="text-foreground font-semibold">[X] Accomplished: </span>
           {item.xyz_breakdown.accomplished}
         </div>
-        <div className="truncate bg-zinc-950/60 p-1.5 rounded border border-zinc-800/50">
-          <span className="text-zinc-200 font-semibold">[Y] Measured By: </span>
-          <span className="text-zinc-300">{item.xyz_breakdown.measured_by}</span>
+        <div className="truncate bg-muted/40 p-1.5 rounded border border-border">
+          <span className="text-foreground font-semibold">[Y] Measured By: </span>
+          <span className="text-foreground">{item.xyz_breakdown.measured_by}</span>
         </div>
-        <div className="truncate bg-zinc-950/60 p-1.5 rounded border border-zinc-800/50">
-          <span className="text-zinc-200 font-semibold">[Z] Action: </span>
+        <div className="truncate bg-muted/40 p-1.5 rounded border border-border">
+          <span className="text-foreground font-semibold">[Z] Action: </span>
           {item.xyz_breakdown.action}
         </div>
       </div>

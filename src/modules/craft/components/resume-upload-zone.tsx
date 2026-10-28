@@ -79,13 +79,13 @@ export function ResumeUploadZone({ onParsed, targetRole }: ResumeUploadZoneProps
   };
 
   return (
-    <div className="p-3.5 rounded-lg bg-zinc-900 border border-zinc-800 space-y-2">
+    <div className="p-3.5 rounded-lg bg-card border border-border space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <span className="text-[11px] font-semibold text-zinc-100 font-mono uppercase tracking-wider block">
+          <span className="text-[11px] font-semibold text-foreground font-mono uppercase tracking-wider block">
             Ingest Existing PDF Resume
           </span>
-          <span className="text-[10px] text-zinc-400">
+          <span className="text-[10px] text-muted-foreground">
             Upload up to 5MB PDF to auto-populate fields with zero hallucination.
           </span>
         </div>
@@ -97,7 +97,7 @@ export function ResumeUploadZone({ onParsed, targetRole }: ResumeUploadZoneProps
             disabled={loading}
             onChange={handleFileUpload}
           />
-          <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-zinc-100 text-zinc-950 hover:bg-zinc-200 text-[11px] font-medium font-mono cursor-pointer transition-colors">
+          <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded bg-primary text-primary-foreground hover:bg-primary/90 text-[11px] font-medium font-mono cursor-pointer transition-colors">
             {loading ? (
               <>
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -114,14 +114,14 @@ export function ResumeUploadZone({ onParsed, targetRole }: ResumeUploadZoneProps
       </div>
 
       {statusMsg && (
-        <div className="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5 pt-1">
+        <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 pt-1">
           <CheckCircle2 className="h-3.5 w-3.5" />
           {statusMsg}
         </div>
       )}
 
       {error && (
-        <div className="text-[11px] font-mono text-rose-400 p-2 rounded bg-rose-950/30 border border-rose-900/50">
+        <div className="text-[11px] font-mono text-destructive p-2 rounded bg-destructive/10 border border-destructive/20">
           {error}
         </div>
       )}

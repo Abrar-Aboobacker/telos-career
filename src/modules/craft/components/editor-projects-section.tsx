@@ -37,10 +37,10 @@ export function EditorProjectsSection({ projects, onChange }: EditorProjectsProp
   };
 
   return (
-    <div className="p-4 rounded-lg bg-zinc-900 border border-zinc-800 space-y-3.5 shadow-xs">
+    <div className="p-4 rounded-lg bg-card border border-border space-y-3.5 shadow-xs">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-400 font-mono">
-          <FolderGit2 className="h-3.5 w-3.5 text-zinc-100" />
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground font-mono">
+          <FolderGit2 className="h-3.5 w-3.5 text-foreground" />
           <span>Projects</span>
         </div>
         <Button
@@ -48,27 +48,27 @@ export function EditorProjectsSection({ projects, onChange }: EditorProjectsProp
           variant="outline"
           size="sm"
           onClick={addProject}
-          className="h-6 text-[10px] border-zinc-800 text-zinc-300 hover:text-zinc-100 bg-zinc-950"
+          className="h-6 text-[10px] border-border text-muted-foreground hover:text-foreground bg-background"
         >
           <Plus className="mr-1 h-3 w-3" /> Add Project
         </Button>
       </div>
 
       {projects.map((proj, idx) => (
-        <div key={idx} className="p-3 rounded-md bg-zinc-950 border border-zinc-800 space-y-2">
+        <div key={idx} className="p-3 rounded-md bg-muted/30 border border-border space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Input
               value={proj.name}
               placeholder="Project Title"
               onChange={(e) => updateProject(idx, "name", e.target.value)}
-              className="h-7 text-xs font-semibold bg-zinc-900 border-zinc-800 text-zinc-100 flex-1"
+              className="h-7 text-xs font-semibold bg-background border-border text-foreground flex-1"
             />
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => removeProject(idx)}
-              className="h-7 w-7 p-0 text-zinc-500 hover:text-rose-400 hover:bg-rose-950/40"
+              className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -78,7 +78,7 @@ export function EditorProjectsSection({ projects, onChange }: EditorProjectsProp
             value={proj.description}
             placeholder="Project architectural overview and key metrics..."
             onChange={(e) => updateProject(idx, "description", e.target.value)}
-            className="w-full text-xs p-2 rounded bg-zinc-900 border border-zinc-800 text-zinc-100 resize-none focus:outline-none focus:border-zinc-600"
+            className="w-full text-xs p-2 rounded bg-background border border-border text-foreground resize-none focus:outline-none focus:ring-1 focus:ring-ring"
           />
         </div>
       ))}

@@ -14,8 +14,8 @@ const PDFViewer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-full flex items-center justify-center bg-zinc-900 rounded-lg border border-zinc-800">
-        <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+      <div className="h-full flex items-center justify-center bg-card rounded-lg border border-border">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     ),
   }
@@ -44,25 +44,25 @@ export function SplitStudioContainer({ initialData, targetRole }: SplitStudioPro
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-4">
           <div>
-            <h2 className="text-sm font-semibold tracking-tight text-zinc-100 flex items-center gap-2">
+            <h2 className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
               TelosCraft Document Studio
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-300 font-medium">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted border border-border text-muted-foreground font-medium">
                 ATS COMPLIANT
               </span>
             </h2>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-muted-foreground">
               Deterministic single-column resume studio & Google XYZ bullet quantifier.
             </p>
           </div>
 
           {/* Sub-view switcher tabs */}
-          <div className="flex items-center rounded-lg bg-zinc-900 p-0.5 border border-zinc-800">
+          <div className="flex items-center rounded-lg bg-muted p-0.5 border border-border">
             <button
               onClick={() => setActiveTab("resume")}
               className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium font-mono transition-colors ${
                 activeTab === "resume"
-                  ? "bg-zinc-800 text-zinc-100 shadow-xs"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-background text-foreground shadow-xs border border-border/50"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <FileText className="h-3.5 w-3.5" />
@@ -72,8 +72,8 @@ export function SplitStudioContainer({ initialData, targetRole }: SplitStudioPro
               onClick={() => setActiveTab("cover_letter")}
               className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium font-mono transition-colors ${
                 activeTab === "cover_letter"
-                  ? "bg-zinc-800 text-zinc-100 shadow-xs"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-background text-foreground shadow-xs border border-border/50"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <Mail className="h-3.5 w-3.5" />
@@ -92,7 +92,7 @@ export function SplitStudioContainer({ initialData, targetRole }: SplitStudioPro
                 <Button
                   size="sm"
                   disabled={loading}
-                  className="h-8 text-xs font-medium bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
+                  className="h-8 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                   {loading ? (
                     <>
@@ -112,7 +112,7 @@ export function SplitStudioContainer({ initialData, targetRole }: SplitStudioPro
             <Button
               size="sm"
               disabled
-              className="h-8 text-xs font-medium bg-zinc-100 text-zinc-950 opacity-60"
+              className="h-8 text-xs font-medium bg-primary text-primary-foreground opacity-60"
             >
               <Download className="mr-1.5 h-3.5 w-3.5" />
               Download PDF
@@ -135,13 +135,13 @@ export function SplitStudioContainer({ initialData, targetRole }: SplitStudioPro
             </div>
 
             {/* Right: Live ATS PDF Canvas Preview */}
-            <div className="h-full min-h-0 rounded-lg overflow-hidden border border-zinc-800 bg-zinc-900 shadow-sm">
+            <div className="h-full min-h-0 rounded-lg overflow-hidden border border-border bg-card shadow-sm">
               {isMounted ? (
                 <PDFViewer width="100%" height="100%" showToolbar={false} className="border-0">
                   <ResumePDFDocument data={resumeData} />
                 </PDFViewer>
               ) : (
-                <div className="h-full flex items-center justify-center text-zinc-400">
+                <div className="h-full flex items-center justify-center text-muted-foreground">
                   <Loader2 className="h-6 w-6 animate-spin" />
                 </div>
               )}
