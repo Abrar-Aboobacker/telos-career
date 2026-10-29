@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
-import { Input } from "@/shared/components/ui/input";
 import { GraduationCap } from "lucide-react";
-import { EducationItem } from "../validators/resume.validator";
+
+import { Input } from "@/shared/components/ui/input";
+
+import type { EducationItem } from "../validators/resume.validator";
 
 interface EditorEducationProps {
   education: EducationItem[];

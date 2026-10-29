@@ -1,14 +1,15 @@
-import Link from "next/link";
-import { ThemeToggle } from "@/shared/components/theme-toggle";
 import {
-  Layers,
+  ArrowRight,
   Compass,
   FileText,
+  Layers,
   Mic,
-  ArrowRight,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import Link from "next/link";
+
+import { ThemeToggle } from "@/shared/components/theme-toggle";
 
 export default function Home() {
   return (

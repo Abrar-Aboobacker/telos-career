@@ -1,10 +1,12 @@
 "use client";
 
 import React from "react";
-import { Input } from "@/shared/components/ui/input";
-import { Button } from "@/shared/components/ui/button";
 import { FolderGit2, Plus, Trash2 } from "lucide-react";
-import { ProjectItem } from "../validators/resume.validator";
+
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+
+import type { ProjectItem } from "../validators/resume.validator";
 
 interface EditorProjectsProps {
   projects: ProjectItem[];

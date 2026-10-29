@@ -1,6 +1,7 @@
 "use client";
 
 import { Sparkles, Terminal } from "lucide-react";
+
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 
 interface HeaderProps {

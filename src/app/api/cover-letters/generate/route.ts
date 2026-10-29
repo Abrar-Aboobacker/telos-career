@@ -1,9 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
-import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
-import { coverLetterInputSchema } from "@/modules/craft/validators/cover-letter.validator";
-import { generateCoverLetter } from "@/modules/craft/services/cover-letter.service";
+import type { NextRequest} from "next/server";
+import { NextResponse } from "next/server";
+
 import { CoverLetterRepository } from "@/modules/craft/repositories/cover-letter.repository";
 import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
+import { generateCoverLetter } from "@/modules/craft/services/cover-letter.service";
+import { coverLetterInputSchema } from "@/modules/craft/validators/cover-letter.validator";
+import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 
 export async function POST(req: NextRequest) {
   try {
@@ -29,7 +31,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = (await req.json()) as unknown;
     const parsed = coverLetterInputSchema.safeParse(body);
 
     if (!parsed.success) {

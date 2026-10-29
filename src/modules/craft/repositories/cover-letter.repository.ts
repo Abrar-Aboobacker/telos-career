@@ -1,5 +1,6 @@
 import connectDB from "@/shared/database/db";
-import CoverLetter, { ICoverLetter } from "@/shared/models/cover-letter.model";
+import type { ICoverLetter } from "@/shared/models/cover-letter.model";
+import CoverLetter from "@/shared/models/cover-letter.model";
 
 export class CoverLetterRepository {
   static async create(params: {

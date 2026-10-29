@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowRight,Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { apiClient } from "@/shared/lib/api-client";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/card";
+
 import { ThemeToggle } from "@/shared/components/theme-toggle";
-import { Loader2, ArrowRight } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Input } from "@/shared/components/ui/input";
+import { apiClient } from "@/shared/lib/api-client";
 
 export function RegisterContainer() {
   const router = useRouter();

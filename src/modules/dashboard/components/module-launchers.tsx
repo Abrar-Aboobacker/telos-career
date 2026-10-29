@@ -1,5 +1,6 @@
+import { ArrowUpRight, ChevronRight, Compass,FileCheck2, Mic, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { Sparkles, ArrowUpRight, FileCheck2, ChevronRight, Mic, Compass } from "lucide-react";
+
 import { buttonVariants } from "@/shared/components/ui/button";
 
 export function ModuleLaunchers() {

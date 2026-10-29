@@ -1,13 +1,15 @@
 import bcrypt from "bcryptjs";
-import { UserRepository } from "../repositories/user.repository";
+
 import {
+  clearAuthCookies,
+  setAuthCookies,
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
-  setAuthCookies,
-  clearAuthCookies,
 } from "@/shared/lib/tokens";
-import { RegisterInput, LoginInput } from "../validators/auth.validator";
+
+import { UserRepository } from "../repositories/user.repository";
+import type { LoginInput,RegisterInput } from "../validators/auth.validator";
 
 export class AuthService {
   static async register(input: RegisterInput) {

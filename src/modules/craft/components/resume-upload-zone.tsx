@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { UploadCloud, Loader2, CheckCircle2 } from "lucide-react";
-import { ParsedResume } from "../validators/resume.validator";
+import { CheckCircle2,Loader2, UploadCloud } from "lucide-react";
+
+import type { ParsedResume } from "../validators/resume.validator";
 
 interface ResumeUploadZoneProps {
   onParsed: (resume: ParsedResume) => void;
@@ -36,7 +37,10 @@ export function ResumeUploadZone({ onParsed, targetRole }: ResumeUploadZoneProps
         body: formData,
       });
 
-      const parseRawData = await parseRawRes.json();
+      const parseRawData = (await parseRawRes.json()) as {
+        rawText?: string;
+        error?: string;
+      };
       if (!parseRawRes.ok || !parseRawData.rawText) {
         throw new Error(parseRawData.error || "Failed to extract text from PDF");
       }
@@ -52,7 +56,16 @@ export function ResumeUploadZone({ onParsed, targetRole }: ResumeUploadZoneProps
         }),
       });
 
-      const structureData = await structureRes.json();
+      const structureData = (await structureRes.json()) as {
+        resume?: ParsedResume & {
+          parsedData?: {
+            skills?: string[];
+            experience?: ParsedResume["experience"];
+            education?: ParsedResume["education"];
+          };
+        };
+        error?: string;
+      };
       if (!structureRes.ok || !structureData.resume) {
         throw new Error(structureData.error || "Failed to structure resume data");
       }

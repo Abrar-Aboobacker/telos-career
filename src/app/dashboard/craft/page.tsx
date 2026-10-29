@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
-import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
-import { ParsedResume } from "@/modules/craft/validators/resume.validator";
+
 import { SplitStudioContainer } from "@/modules/craft/containers/split-studio.container";
 import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
+import type { ParsedResume } from "@/modules/craft/validators/resume.validator";
 import connectDB from "@/shared/database/db";
+import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 import User from "@/shared/models/user.model";
 
 export const instant = false;

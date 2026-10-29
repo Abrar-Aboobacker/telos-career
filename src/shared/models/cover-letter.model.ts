@@ -1,4 +1,5 @@
-import mongoose, { Document, Model, Schema, Types } from "mongoose";
+import type { Document, Model, Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export interface ICoverLetter extends Document {
   userId: Types.ObjectId;
@@ -42,7 +43,7 @@ const CoverLetterSchema = new Schema<ICoverLetter>(
 );
 
 export const CoverLetter: Model<ICoverLetter> =
-  mongoose.models.CoverLetter ||
+  (mongoose.models.CoverLetter as Model<ICoverLetter> | undefined) ||
   mongoose.model<ICoverLetter>("CoverLetter", CoverLetterSchema);
 
 export default CoverLetter;

@@ -1,6 +1,8 @@
 import connectDB from "@/shared/database/db";
-import Resume, { IResume } from "@/shared/models/resume.model";
-import { ParsedResume } from "../validators/resume.validator";
+import type { IResume } from "@/shared/models/resume.model";
+import Resume from "@/shared/models/resume.model";
+
+import type { ParsedResume } from "../validators/resume.validator";
 
 export class ResumeRepository {
   static async getByUserId(userId: string): Promise<IResume | null> {

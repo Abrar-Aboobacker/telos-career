@@ -1,10 +1,12 @@
 "use client";
 
 import React from "react";
-import { Input } from "@/shared/components/ui/input";
+import { Briefcase, ChevronDown,ChevronUp, Plus, Sparkles, Trash2 } from "lucide-react";
+
 import { Button } from "@/shared/components/ui/button";
-import { Briefcase, Sparkles, Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
-import { ExperienceItem } from "../validators/resume.validator";
+import { Input } from "@/shared/components/ui/input";
+
+import type { ExperienceItem } from "../validators/resume.validator";
 
 interface EditorExperienceProps {
   experience: ExperienceItem[];

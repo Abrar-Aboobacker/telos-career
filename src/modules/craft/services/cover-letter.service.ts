@@ -1,5 +1,5 @@
-import dns from "node:dns";
 import { GoogleGenAI } from "@google/genai";
+import dns from "node:dns";
 
 if (typeof dns.setDefaultResultOrder === "function") {
   dns.setDefaultResultOrder("ipv4first");
@@ -96,5 +96,8 @@ Generate the 3-paragraph cover letter following all instructions.`;
     }
   }
 
-  throw lastError || new Error("Failed to generate cover letter with candidate Gemini models");
+  if (lastError instanceof Error) {
+    throw lastError;
+  }
+  throw new Error("Failed to generate cover letter with candidate Gemini models");
 }

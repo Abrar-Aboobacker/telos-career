@@ -1,8 +1,8 @@
 import connectDB from "@/shared/database/db";
-import User from "@/shared/models/user.model";
+import MockInterview from "@/shared/models/interview.model";
 import Resume from "@/shared/models/resume.model";
 import Roadmap from "@/shared/models/roadmap.model";
-import MockInterview from "@/shared/models/interview.model";
+import User from "@/shared/models/user.model";
 
 export interface DashboardTelemetryData {
   targetRole: string;

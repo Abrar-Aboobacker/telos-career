@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { Check, Copy, Download, FileText,Loader2, Sparkles } from "lucide-react";
+
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
-import { Sparkles, Copy, Download, Check, Loader2, FileText } from "lucide-react";
-import { ParsedResume } from "../validators/resume.validator";
+
+import type { ParsedResume } from "../validators/resume.validator";
 
 interface CoverLetterViewProps {
   resumeData: ParsedResume;
@@ -41,7 +43,7 @@ export function CoverLetterView({ resumeData, targetRole: initialRole }: CoverLe
         }),
       });
 
-      const data = await res.json();
+      const data = (await res.json()) as { content?: string; error?: string };
       if (!res.ok || !data.content) {
         throw new Error(data.error || "Failed to generate cover letter");
       }

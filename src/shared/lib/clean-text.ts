@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 /**
  * Normalizes text extracted from PDF documents:
  * - Removes non-printable / control ASCII characters (retaining standard newlines and tabs)

@@ -1,4 +1,5 @@
-import mongoose, { Document, Model, Schema, Types } from "mongoose";
+import type { Document, Model, Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export interface IExperience {
   company: string;
@@ -126,6 +127,7 @@ const ResumeSchema = new Schema<IResume>(
 );
 
 export const Resume: Model<IResume> =
-  mongoose.models.Resume || mongoose.model<IResume>("Resume", ResumeSchema);
+  (mongoose.models.Resume as Model<IResume> | undefined) ||
+  mongoose.model<IResume>("Resume", ResumeSchema);
 
 export default Resume;

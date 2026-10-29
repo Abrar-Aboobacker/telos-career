@@ -1,17 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+import { Loader2,Sparkles } from "lucide-react";
+
+import { Button } from "@/shared/components/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
 } from "@/shared/components/ui/sheet";
-import { Button } from "@/shared/components/ui/button";
-import { Sparkles, Loader2 } from "lucide-react";
 import { apiClient } from "@/shared/lib/api-client";
-import { RefinedBulletOutput } from "../validators/bullet.validator";
+
+import type { RefinedBulletOutput } from "../validators/bullet.validator";
 import { BulletSuggestionCard } from "./bullet-suggestion-card";
 
 interface BulletRefinerModalProps {

@@ -1,6 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
-import { verifyAccessToken } from "@/shared/lib/tokens";
+import type { NextRequest} from "next/server";
+import { NextResponse } from "next/server";
+
 import { UserRepository } from "@/modules/auth/repositories/user.repository";
+import { verifyAccessToken } from "@/shared/lib/tokens";
 
 export async function GET(req: NextRequest) {
   try {

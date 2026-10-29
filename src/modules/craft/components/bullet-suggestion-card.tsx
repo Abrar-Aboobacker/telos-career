@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import { ArrowRight,Check } from "lucide-react";
+
 import { Button } from "@/shared/components/ui/button";
-import { Check, ArrowRight } from "lucide-react";
-import { SuggestionItem } from "../validators/bullet.validator";
+
+import type { SuggestionItem } from "../validators/bullet.validator";
 
 interface BulletSuggestionCardProps {
   item: SuggestionItem;

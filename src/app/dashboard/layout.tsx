@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
+
 import { UserRepository } from "@/modules/auth/repositories/user.repository";
-import { DashboardSidebar } from "@/modules/dashboard/components/sidebar";
 import { DashboardHeader } from "@/modules/dashboard/components/header";
+import { DashboardSidebar } from "@/modules/dashboard/components/sidebar";
+import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 
 export const instant = false;
 

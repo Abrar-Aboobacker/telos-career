@@ -1,9 +1,11 @@
-import mongoose, { Document, Model, Schema, Types } from "mongoose";
+import type { Document, Model, Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export interface IMissingSkill {
   skill: string;
   tier: "baseline" | "differentiator";
-  rationale: string;
+  rationale?: string;
+  whyCrucial?: string;
   miniProject: string;
   interviewPitch: string;
 }
@@ -12,12 +14,15 @@ export interface IWeeklySprint {
   week: number;
   focus: string;
   deliverable: string;
+  keyConcepts?: string[];
+  estimatedHours?: number;
 }
 
 export interface IRoadmap extends Document {
   userId: Types.ObjectId;
   targetRole: string;
   matchPercentage: number;
+  matchedSkills?: string[];
   missingSkills: IMissingSkill[];
   weeklySprints: IWeeklySprint[];
   createdAt: Date;
@@ -32,7 +37,8 @@ const MissingSkillSchema = new Schema<IMissingSkill>(
       enum: ["baseline", "differentiator"],
       required: true,
     },
-    rationale: { type: String, required: true },
+    rationale: { type: String, default: "" },
+    whyCrucial: { type: String, default: "" },
     miniProject: { type: String, required: true },
     interviewPitch: { type: String, required: true },
   },
@@ -44,6 +50,8 @@ const WeeklySprintSchema = new Schema<IWeeklySprint>(
     week: { type: Number, required: true },
     focus: { type: String, required: true },
     deliverable: { type: String, required: true },
+    keyConcepts: { type: [String], default: [] },
+    estimatedHours: { type: Number },
   },
   { _id: false }
 );
@@ -67,6 +75,10 @@ const RoadmapSchema = new Schema<IRoadmap>(
       min: 0,
       max: 100,
     },
+    matchedSkills: {
+      type: [String],
+      default: [],
+    },
     missingSkills: {
       type: [MissingSkillSchema],
       default: [],
@@ -82,6 +94,7 @@ const RoadmapSchema = new Schema<IRoadmap>(
 );
 
 export const Roadmap: Model<IRoadmap> =
-  mongoose.models.Roadmap || mongoose.model<IRoadmap>("Roadmap", RoadmapSchema);
+  (mongoose.models.Roadmap as Model<IRoadmap> | undefined) ||
+  mongoose.model<IRoadmap>("Roadmap", RoadmapSchema);
 
 export default Roadmap;

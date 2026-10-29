@@ -1,6 +1,8 @@
 import React from "react";
 import { Document, Page, Text, View } from "@react-pdf/renderer";
-import { ParsedResume } from "@/modules/craft/validators/resume.validator";
+
+import type { ParsedResume } from "@/modules/craft/validators/resume.validator";
+
 import { resumePdfStyles as styles } from "./resume-pdf.styles";
 
 interface ResumePDFProps {

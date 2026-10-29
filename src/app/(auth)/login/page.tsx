@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+
 import { LoginContainer } from "@/modules/auth/containers/login.container";
 
 export default function LoginPage() {

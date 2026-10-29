@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { ParsedResume } from "../validators/resume.validator";
+
+import type { ParsedResume } from "../validators/resume.validator";
 import { BulletRefinerModal } from "./bullet-refiner-modal";
-import { EditorPersonalInfo } from "./editor-personal-info";
+import { EditorEducationSection } from "./editor-education-section";
 import { EditorExperienceSection } from "./editor-experience-section";
+import { EditorPersonalInfo } from "./editor-personal-info";
 import { EditorProjectsSection } from "./editor-projects-section";
 import { EditorSkillsSection } from "./editor-skills-section";
-import { EditorEducationSection } from "./editor-education-section";
 import { ResumeUploadZone } from "./resume-upload-zone";
 
 interface EditorPaneProps {

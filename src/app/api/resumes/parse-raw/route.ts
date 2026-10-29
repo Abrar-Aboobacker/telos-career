@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import type { NextRequest} from "next/server";
+import { NextResponse } from "next/server";
+
 import { cleanExtractedText } from "@/shared/lib/clean-text";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -15,7 +17,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const fileName = "name" in file ? (file as File).name : "";
+    const fileName = "name" in file ? (file).name : "";
     const fileType = file.type;
 
     const isPdf =

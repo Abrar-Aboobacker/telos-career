@@ -1,11 +1,14 @@
-import dns from "node:dns";
 import { GoogleGenAI } from "@google/genai";
-import { parsedResumeSchema, ParsedResume } from "@/modules/craft/validators/resume.validator";
+import dns from "node:dns";
+
+import type {
+  BulletInput,
+  RefinedBulletOutput} from "@/modules/craft/validators/bullet.validator";
 import {
   refinedBulletOutputSchema,
-  RefinedBulletOutput,
-  BulletInput,
 } from "@/modules/craft/validators/bullet.validator";
+import type { ParsedResume} from "@/modules/craft/validators/resume.validator";
+import {parsedResumeSchema } from "@/modules/craft/validators/resume.validator";
 
 // Prevent IPv6 connection timeouts on Node undici fetch
 if (typeof dns.setDefaultResultOrder === "function") {
@@ -56,7 +59,10 @@ async function generateWithFallback(
       lastError = err;
     }
   }
-  throw lastError || new Error("All candidate Gemini models failed to generate content");
+  if (lastError instanceof Error) {
+    throw lastError;
+  }
+  throw new Error("All candidate Gemini models failed to generate content");
 }
 
 const RESUME_PARSER_SYSTEM_PROMPT = `You are a deterministic, zero-hallucination ATS resume parser.
@@ -120,7 +126,7 @@ export async function parseResumeToJSON(rawText: string): Promise<ParsedResume> 
     throw new Error("Gemini returned an empty response");
   }
 
-  const parsedJson = JSON.parse(responseText);
+  const parsedJson = JSON.parse(responseText) as unknown;
   const validated = parsedResumeSchema.parse(parsedJson);
 
   if ((!validated.skills || validated.skills.length === 0) && validated.categorizedSkills) {
@@ -169,18 +175,20 @@ Please analyze and generate 3 refined Google XYZ formula variants adhering to th
     throw new Error("Gemini returned an empty response for bullet refinement");
   }
 
-  const parsedJson = JSON.parse(responseText);
+  const parsedJson = JSON.parse(responseText) as Record<string, unknown>;
   if (parsedJson?.suggestions && !Array.isArray(parsedJson.suggestions)) {
     parsedJson.suggestions = Object.entries(
       parsedJson.suggestions as Record<string, Record<string, unknown>>
     ).map(([key, val]) => ({
-      type: val?.type || key,
-      bullet: val?.bullet || (typeof val === "string" ? val : ""),
-      xyz_breakdown: val?.xyz_breakdown || {
-        accomplished: "",
-        measured_by: "",
-        action: "",
-      },
+      type: typeof val?.type === "string" ? val.type : key,
+      bullet: typeof val?.bullet === "string" ? val.bullet : "",
+      xyz_breakdown: (typeof val?.xyz_breakdown === "object" && val?.xyz_breakdown !== null
+        ? val.xyz_breakdown
+        : {
+            accomplished: "",
+            measured_by: "",
+            action: "",
+          }),
     }));
   }
 

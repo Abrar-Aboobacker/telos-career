@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
+import { Download, FileText, Loader2, Mail } from "lucide-react";
 import dynamic from "next/dynamic";
-import { ParsedResume } from "../validators/resume.validator";
-import { EditorPane } from "../components/editor-pane";
-import { CoverLetterView } from "../components/cover-letter-view";
-import { ResumePDFDocument } from "../components/resume-pdf-document";
+
 import { Button } from "@/shared/components/ui/button";
-import { Download, Loader2, FileText, Mail } from "lucide-react";
+
+import { CoverLetterView } from "../components/cover-letter-view";
+import { EditorPane } from "../components/editor-pane";
+import { ResumePDFDocument } from "../components/resume-pdf-document";
+import type { ParsedResume } from "../validators/resume.validator";
 
 const PDFViewer = dynamic(
   () => import("@react-pdf/renderer").then((mod) => mod.PDFViewer),

@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { apiClient } from "@/shared/lib/api-client";
 import {
-  LayoutDashboard,
   Compass,
   FileText,
-  Mic,
-  LogOut,
   Layers,
+  LayoutDashboard,
+  LogOut,
+  Mic,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+
+import { apiClient } from "@/shared/lib/api-client";
 
 interface SidebarProps {
   user?: {

@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
-import { Input } from "@/shared/components/ui/input";
 import { User } from "lucide-react";
-import { PersonalInfo } from "../validators/resume.validator";
+
+import { Input } from "@/shared/components/ui/input";
+
+import type { PersonalInfo } from "../validators/resume.validator";
 
 interface EditorPersonalInfoProps {
   data: PersonalInfo;

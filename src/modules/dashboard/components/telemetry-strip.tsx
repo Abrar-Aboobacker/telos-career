@@ -1,5 +1,6 @@
-import { Target, FileCheck2, GitPullRequestDraft, Flame } from "lucide-react";
-import { DashboardTelemetryData } from "../repositories/dashboard.repository";
+import { FileCheck2, Flame,GitPullRequestDraft, Target } from "lucide-react";
+
+import type { DashboardTelemetryData } from "../repositories/dashboard.repository";
 
 interface TelemetryStripProps {
   telemetry: DashboardTelemetryData | null;

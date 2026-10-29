@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
-import { parseResumeToJSON } from "@/modules/craft/services/gemini.service";
+import type { NextRequest} from "next/server";
+import { NextResponse } from "next/server";
+
 import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
+import { parseResumeToJSON } from "@/modules/craft/services/gemini.service";
+import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +27,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = (await req.json()) as { rawText?: unknown; targetRole?: unknown };
     const { rawText, targetRole } = body;
 
     if (!rawText || typeof rawText !== "string" || rawText.trim().length === 0) {

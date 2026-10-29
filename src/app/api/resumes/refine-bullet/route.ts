@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
-import { bulletInputSchema } from "@/modules/craft/validators/bullet.validator";
+import type { NextRequest} from "next/server";
+import { NextResponse } from "next/server";
+
 import { refineBulletWithXYZ } from "@/modules/craft/services/gemini.service";
+import { bulletInputSchema } from "@/modules/craft/validators/bullet.validator";
+import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,7 +29,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = (await req.json()) as unknown;
     const parsed = bulletInputSchema.safeParse(body);
 
     if (!parsed.success) {
