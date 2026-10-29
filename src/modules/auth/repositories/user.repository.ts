@@ -1,5 +1,6 @@
 import connectDB from "@/shared/database/db";
-import User, { IUser } from "@/shared/models/user.model";
+import type { IUser } from "@/shared/models/user.model";
+import User from "@/shared/models/user.model";
 
 export class UserRepository {
   static async findByEmail(email: string): Promise<IUser | null> {

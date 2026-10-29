@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  transpilePackages: ["@react-pdf/renderer"],
+  serverExternalPackages: ["pdf-parse", "@napi-rs/canvas"],
   turbopack: {
     rules: {
       "*.css": {

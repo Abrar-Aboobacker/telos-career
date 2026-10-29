@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import type { NextRequest} from "next/server";
+import { NextResponse } from "next/server";
 
 function getAccessSecret(): Uint8Array {
   const secret = process.env.JWT_ACCESS_SECRET;

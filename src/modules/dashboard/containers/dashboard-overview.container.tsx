@@ -1,8 +1,10 @@
 import { cookies } from "next/headers";
+
 import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
-import { DashboardService } from "../services/dashboard.service";
-import { TelemetryStrip } from "../components/telemetry-strip";
+
 import { ModuleLaunchers } from "../components/module-launchers";
+import { TelemetryStrip } from "../components/telemetry-strip";
+import { DashboardService } from "../services/dashboard.service";
 
 export async function DashboardOverviewContainer() {
   const cookieStore = await cookies();

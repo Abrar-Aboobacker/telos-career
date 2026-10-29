@@ -1,9 +1,12 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
+
 import { UserRepository } from "@/modules/auth/repositories/user.repository";
-import { DashboardSidebar } from "@/modules/dashboard/components/sidebar";
 import { DashboardHeader } from "@/modules/dashboard/components/header";
+import { DashboardSidebar } from "@/modules/dashboard/components/sidebar";
+import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
+
+export const instant = false;
 
 export default async function DashboardLayout({
   children,
@@ -48,7 +51,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex">
+    <div className="min-h-screen bg-background text-foreground flex transition-colors">
       <DashboardSidebar user={userData} />
       <div className="flex-1 flex flex-col min-w-0">
         <DashboardHeader />

@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+
 import { Button } from "@/shared/components/ui/button";
 
 const emptySubscribe = () => () => {};
@@ -16,10 +17,8 @@ export function ThemeToggle() {
     () => false
   );
 
-  // Global "d" keyboard shortcut listener to toggle dark/light mode
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if user is currently typing in an input, textarea, or contentEditable element
       const target = e.target as HTMLElement;
       if (
         target.tagName === "INPUT" ||
@@ -68,7 +67,7 @@ export function ThemeToggle() {
       {isDark ? (
         <Sun className="h-3.5 w-3.5 text-amber-400" />
       ) : (
-        <Moon className="h-3.5 w-3.5 text-zinc-600" />
+        <Moon className="h-3.5 w-3.5 text-muted-foreground" />
       )}
       <kbd className="hidden sm:inline-block px-1 py-0.2 text-[9px] font-mono rounded bg-muted border border-border text-muted-foreground">
         D
@@ -76,3 +75,5 @@ export function ThemeToggle() {
     </Button>
   );
 }
+
+export default ThemeToggle;

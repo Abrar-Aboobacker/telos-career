@@ -32,7 +32,6 @@ export async function apiClient<T = unknown>(
         });
       } else {
         if (typeof window !== "undefined") {
-          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = `/login?from=${encodeURIComponent(window.location.pathname)}`;
         }
         return { error: "Session expired", status: 401 };
@@ -40,18 +39,19 @@ export async function apiClient<T = unknown>(
     }
 
     const contentType = response.headers.get("content-type");
-    const isJson = contentType && contentType.includes("application/json");
-    const responseData = isJson ? await response.json() : null;
+    const isJson = Boolean(contentType && contentType.includes("application/json"));
+    const responseData = (isJson ? await response.json() : null) as Record<string, unknown> | null;
 
     if (!response.ok) {
+      const errText = typeof responseData?.error === "string" ? responseData.error : null;
       return {
-        error: responseData?.error || response.statusText || "Request failed",
+        error: errText || response.statusText || "Request failed",
         status: response.status,
       };
     }
 
     return {
-      data: responseData as T,
+      data: responseData as unknown as T,
       status: response.status,
     };
   } catch (err) {

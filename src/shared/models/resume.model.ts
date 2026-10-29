@@ -1,4 +1,5 @@
-import mongoose, { Document, Model, Schema, Types } from "mongoose";
+import type { Document, Model, Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export interface IExperience {
   company: string;
@@ -13,9 +14,20 @@ export interface IEducation {
   year: string;
 }
 
+export interface IProject {
+  name: string;
+  role?: string;
+  duration?: string;
+  description: string;
+  bullets?: string[];
+  technologies?: string[];
+  link?: string;
+}
+
 export interface IParsedData {
   skills: string[];
   experience: IExperience[];
+  projects?: IProject[];
   education: IEducation[];
 }
 
@@ -41,6 +53,19 @@ const ExperienceSchema = new Schema<IExperience>(
   { _id: false }
 );
 
+const ProjectSchema = new Schema<IProject>(
+  {
+    name: { type: String, required: true },
+    role: { type: String },
+    duration: { type: String },
+    description: { type: String, default: "" },
+    bullets: { type: [String], default: [] },
+    technologies: { type: [String], default: [] },
+    link: { type: String },
+  },
+  { _id: false }
+);
+
 const EducationSchema = new Schema<IEducation>(
   {
     institution: { type: String, required: true },
@@ -54,6 +79,7 @@ const ParsedDataSchema = new Schema<IParsedData>(
   {
     skills: { type: [String], default: [] },
     experience: { type: [ExperienceSchema], default: [] },
+    projects: { type: [ProjectSchema], default: [] },
     education: { type: [EducationSchema], default: [] },
   },
   { _id: false }
@@ -101,6 +127,7 @@ const ResumeSchema = new Schema<IResume>(
 );
 
 export const Resume: Model<IResume> =
-  mongoose.models.Resume || mongoose.model<IResume>("Resume", ResumeSchema);
+  (mongoose.models.Resume as Model<IResume> | undefined) ||
+  mongoose.model<IResume>("Resume", ResumeSchema);
 
 export default Resume;

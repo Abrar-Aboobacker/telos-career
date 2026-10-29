@@ -1,10 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
-import { registerSchema } from "@/modules/auth/validators/auth.validator";
+import type { NextRequest} from "next/server";
+import { NextResponse } from "next/server";
+
 import { AuthService } from "@/modules/auth/services/auth.service";
+import { registerSchema } from "@/modules/auth/validators/auth.validator";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = (await req.json()) as unknown;
     const parsed = registerSchema.safeParse(body);
 
     if (!parsed.success) {

@@ -1,4 +1,5 @@
-import mongoose, { Document, Model, Schema, Types } from "mongoose";
+import type { Document, Model, Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export interface IInterviewTurn {
   role: "ai" | "candidate";
@@ -94,7 +95,7 @@ const MockInterviewSchema = new Schema<IMockInterview>(
 );
 
 export const MockInterview: Model<IMockInterview> =
-  mongoose.models.MockInterview ||
+  (mongoose.models.MockInterview as Model<IMockInterview> | undefined) ||
   mongoose.model<IMockInterview>("MockInterview", MockInterviewSchema);
 
 export default MockInterview;

@@ -25,6 +25,14 @@
    - Never import Mongoose models directly into Route Handlers or Page views.
    - Always apply `.lean()` on read-only queries for optimal memory and throughput.
 
-4. **Type Safety & Imports**:
+4. **Type Safety & Single Source of Truth (Zero Duplication & Single Canonical Location)**:
    - Zero `any` types. Export inferred Zod types (`z.infer<typeof schema>`).
    - Use `@/` path alias pointing to `src/`.
+   - **STRICT ANTI-DUPLICATION RULE (SINGLE CANONICAL LOCATION)**:
+     - Every utility, service, model, component, or helper MUST exist in **EXACTLY ONE place**.
+     - **NEVER create duplicate shim, wrapper, or re-export bridge files** (e.g. creating a file in `src/lib/` and re-exporting it in `src/shared/lib/`, or vice versa).
+     - Universal utilities, mathematical helpers, tokens, database connections, models, and shared UI primitives live ONLY in `src/shared/` (e.g. `src/shared/lib/vector-math.ts`).
+     - Feature-specific business logic, AI orchestration, repositories, and UI live ONLY in `src/modules/<feature>/`.
+     - `src/app/` is strictly for thin routing and page mounting shells.
+     - Never create legacy root folders (`src/lib/`, `src/components/`, `src/types/`). All utilities and components must be placed directly into their single canonical directory (`src/shared/` or `src/modules/<feature>/`).
+     - When a utility is shared, place it directly in `src/shared/lib/` and import it directly via `@/shared/lib/...`. Never create a duplicate copy or re-export bridge in another directory.
