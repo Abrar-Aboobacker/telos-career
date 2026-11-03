@@ -14,6 +14,12 @@ export interface IStarRubric {
   result: number;
 }
 
+export interface IAnnotatedTurn {
+  turnIndex: number;
+  feedback: string;
+  impactTag: "strong" | "needs_work" | "neutral";
+}
+
 export interface IMockInterview extends Document {
   userId: Types.ObjectId;
   jobRole: string;
@@ -23,6 +29,9 @@ export interface IMockInterview extends Document {
   overallScore?: number;
   starRubric?: IStarRubric;
   feedbackSummary?: string;
+  strengths?: string[];
+  growthAreas?: string[];
+  annotatedTurns?: IAnnotatedTurn[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -52,6 +61,19 @@ const StarRubricSchema = new Schema<IStarRubric>(
     task: { type: Number, min: 0, max: 100 },
     action: { type: Number, min: 0, max: 100 },
     result: { type: Number, min: 0, max: 100 },
+  },
+  { _id: false }
+);
+
+const AnnotatedTurnSchema = new Schema<IAnnotatedTurn>(
+  {
+    turnIndex: { type: Number, required: true },
+    feedback: { type: String, required: true },
+    impactTag: {
+      type: String,
+      enum: ["strong", "needs_work", "neutral"],
+      required: true,
+    },
   },
   { _id: false }
 );
@@ -93,6 +115,18 @@ const MockInterviewSchema = new Schema<IMockInterview>(
     },
     feedbackSummary: {
       type: String,
+    },
+    strengths: {
+      type: [String],
+      default: [],
+    },
+    growthAreas: {
+      type: [String],
+      default: [],
+    },
+    annotatedTurns: {
+      type: [AnnotatedTurnSchema],
+      default: [],
     },
   },
   {
