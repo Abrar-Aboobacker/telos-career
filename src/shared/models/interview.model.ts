@@ -17,6 +17,7 @@ export interface IStarRubric {
 export interface IMockInterview extends Document {
   userId: Types.ObjectId;
   jobRole: string;
+  difficulty?: "entry" | "mid" | "senior";
   status: "active" | "completed";
   turns: IInterviewTurn[];
   overallScore?: number;
@@ -67,6 +68,11 @@ const MockInterviewSchema = new Schema<IMockInterview>(
       type: String,
       required: true,
       trim: true,
+    },
+    difficulty: {
+      type: String,
+      enum: ["entry", "mid", "senior"],
+      default: "senior",
     },
     status: {
       type: String,
