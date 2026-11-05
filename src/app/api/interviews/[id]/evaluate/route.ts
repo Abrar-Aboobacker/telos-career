@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { evaluateInterviewTranscript } from "@/lib/services/evaluator.service";
 import connectDB from "@/shared/database/db";
 import { verifyAccessToken } from "@/shared/lib/tokens";
@@ -65,6 +66,9 @@ async function handleEvaluation(req: NextRequest, context: RouteContext) {
         { status: 200 }
       );
     }
+
+    const rateLimitError = enforceRateLimit(req, payload.userId);
+    if (rateLimitError) return rateLimitError;
 
     // Generate new STAR evaluation
     const evaluation = await evaluateInterviewTranscript(

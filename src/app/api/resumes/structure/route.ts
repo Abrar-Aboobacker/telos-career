@@ -1,8 +1,10 @@
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 
+import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
 import { parseResumeToJSON } from "@/modules/craft/services/gemini.service";
+import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 
 export async function POST(req: NextRequest) {
@@ -26,6 +28,9 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    const rateLimitError = enforceRateLimit(req, userId);
+    if (rateLimitError) return rateLimitError;
 
     const body = (await req.json()) as { rawText?: unknown; targetRole?: unknown };
     const { rawText, targetRole } = body;
