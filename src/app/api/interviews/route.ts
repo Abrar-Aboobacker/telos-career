@@ -2,7 +2,6 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { enforceRateLimit } from "@/lib/middleware/rate-limit";
-import { getInitialInterviewQuestion } from "@/lib/services/interview-machine.service";
 import { startInterviewSchema } from "@/lib/validators/interview.validator";
 import connectDB from "@/shared/database/db";
 import { verifyAccessToken } from "@/shared/lib/tokens";
@@ -36,21 +35,13 @@ export async function POST(req: NextRequest) {
 
     await connectDB();
 
-    const initialQuestion = await getInitialInterviewQuestion(jobRole, difficulty);
-
     const interview = await MockInterview.create({
       userId: payload.userId,
       jobRole,
       difficulty,
       status: "active",
       feedbackSummary: resumeSummary,
-      turns: [
-        {
-          role: "ai",
-          content: initialQuestion,
-          timestamp: new Date(),
-        },
-      ],
+      turns: [],
     });
 
     return NextResponse.json({ interviewId: interview._id.toString() }, { status: 201 });

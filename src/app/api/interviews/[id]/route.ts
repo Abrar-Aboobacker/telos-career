@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-import { getInitialInterviewQuestion } from "@/lib/services/interview-machine.service";
 import connectDB from "@/shared/database/db";
 import { verifyAccessToken } from "@/shared/lib/tokens";
 import MockInterview from "@/shared/models/interview.model";
@@ -32,25 +31,10 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const interview = await MockInterview.findOne({
       _id: id,
       userId: payload.userId,
-    });
+    }).lean();
 
     if (!interview) {
       return NextResponse.json({ error: "Interview not found" }, { status: 404 });
-    }
-
-    // Auto-trigger initial question if no turns exist yet
-    if (interview.turns.length === 0 && interview.status === "active") {
-      const initialQuestion = await getInitialInterviewQuestion(
-        interview.jobRole,
-        interview.difficulty || "senior"
-      );
-
-      interview.turns.push({
-        role: "ai",
-        content: initialQuestion,
-        timestamp: new Date(),
-      });
-      await interview.save();
     }
 
     return NextResponse.json({ interview }, { status: 200 });

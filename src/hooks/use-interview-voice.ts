@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import type {
+  SpeechRecognitionErrorLike,
   SpeechRecognitionEventLike,
   SpeechRecognitionInstanceLike,
 } from "@/shared/lib/voice-utils";
 import {
+  extractRecognitionTranscript,
   getPreferredEnglishVoice,
   getSpeechRecognitionConstructor,
 } from "@/shared/lib/voice-utils";
@@ -18,11 +20,12 @@ export interface UseInterviewVoiceReturn {
   startListening: () => void;
   stopListening: () => void;
   speakAiResponse: (text: string, onEnd?: () => void) => void;
+  enqueueSpeech: (text: string, onEnd?: () => void) => void;
   cancelSpeech: () => void;
   isVoiceSupported: boolean;
 }
 
-const SILENCE_TIMEOUT_MS = 2500;
+const SILENCE_TIMEOUT_MS = 150_000; // 2.5 minutes idle timeout before auto-stop
 const emptySubscribe = () => () => {};
 
 function checkVoiceSupport(): boolean {
@@ -44,6 +47,9 @@ export function useInterviewVoice(): UseInterviewVoiceReturn {
 
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const keepListeningRef = useRef(false);
+  const committedTextRef = useRef("");
+  const sessionFinalRef = useRef("");
 
   const cancelSpeech = useCallback(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -53,33 +59,29 @@ export function useInterviewVoice(): UseInterviewVoiceReturn {
   }, []);
 
   const stopListening = useCallback(() => {
+    keepListeningRef.current = false;
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = null;
     }
     if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        // no-op
-      }
+      try { recognitionRef.current.stop(); } catch { /* no-op */ }
     }
     setIsListening(false);
   }, []);
 
   const startListening = useCallback(() => {
     cancelSpeech();
+    committedTextRef.current = "";
+    sessionFinalRef.current = "";
     setTranscript("");
 
     const Ctor = getSpeechRecognitionConstructor();
     if (!Ctor) return;
 
+    keepListeningRef.current = false;
     if (recognitionRef.current) {
-      try {
-        recognitionRef.current.abort();
-      } catch {
-        // no-op
-      }
+      try { recognitionRef.current.abort(); } catch { /* no-op */ }
     }
 
     const recognition = new Ctor();
@@ -87,104 +89,102 @@ export function useInterviewVoice(): UseInterviewVoiceReturn {
     recognition.interimResults = true;
     recognition.lang = "en-US";
 
-    recognition.onresult = (event: SpeechRecognitionEventLike) => {
-      let finalStr = "";
-      let interimStr = "";
-
-      for (let i = 0; i < event.results.length; i++) {
-        const res = event.results[i];
-        if (res?.isFinal) {
-          finalStr += res[0]?.transcript || "";
-        } else if (res) {
-          interimStr += res[0]?.transcript || "";
-        }
-      }
-
-      const combined = (finalStr + (interimStr ? ` ${interimStr}` : "")).trim();
-      setTranscript(combined);
-
+    const resetIdleTimer = () => {
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = setTimeout(stopListening, SILENCE_TIMEOUT_MS);
     };
 
-    recognition.onerror = () => stopListening();
-    recognition.onend = () => setIsListening(false);
+    recognition.onresult = (event: SpeechRecognitionEventLike) => {
+      const { finalText, interimText } = extractRecognitionTranscript(event.results);
+      sessionFinalRef.current = finalText;
+      const combined = [committedTextRef.current, finalText, interimText].filter(Boolean).join(" ").trim();
+      setTranscript(combined);
+      resetIdleTimer();
+    };
+
+    recognition.onerror = (event: SpeechRecognitionErrorLike) => {
+      // Browser fires "no-speech" after ~8s of silence; keep alive until idle timer expires
+      if (event.error === "no-speech" || event.error === "aborted") return;
+      stopListening();
+    };
+
+    recognition.onend = () => {
+      if (sessionFinalRef.current) {
+        committedTextRef.current = [committedTextRef.current, sessionFinalRef.current]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        sessionFinalRef.current = "";
+      }
+      if (keepListeningRef.current) {
+        try {
+          recognition.start();
+          return;
+        } catch {
+          keepListeningRef.current = false;
+        }
+      }
+      setIsListening(false);
+    };
     recognitionRef.current = recognition;
 
     try {
+      keepListeningRef.current = true;
       recognition.start();
       setIsListening(true);
+      resetIdleTimer();
     } catch {
+      keepListeningRef.current = false;
       setIsListening(false);
     }
   }, [cancelSpeech, stopListening]);
 
+  const enqueueSpeech = useCallback((text: string, onEnd?: () => void) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) {
+      onEnd?.();
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text.trim());
+    utterance.pitch = 1.0;
+    utterance.rate = 1.08;
+    const voice = getPreferredEnglishVoice();
+    if (voice) utterance.voice = voice;
+
+    const handleDone = () => {
+      if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) setIsSpeaking(false);
+      onEnd?.();
+    };
+    utterance.onend = handleDone;
+    utterance.onerror = handleDone;
+
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
   const speakAiResponse = useCallback(
-    (text: string, onEnd?: () => void) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) {
-        onEnd?.();
-        return;
-      }
-      cancelSpeech();
-
-      const utterance = new SpeechSynthesisUtterance(text.trim());
-      utterance.pitch = 1.0;
-      utterance.rate = 1.05;
-
-      const voice = getPreferredEnglishVoice();
-      if (voice) utterance.voice = voice;
-
-      utterance.onend = () => {
-        setIsSpeaking(false);
-        onEnd?.();
-      };
-      utterance.onerror = () => {
-        setIsSpeaking(false);
-        onEnd?.();
-      };
-
-      setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
-    },
-    [cancelSpeech]
+    (text: string, onEnd?: () => void) => { cancelSpeech(); enqueueSpeech(text, onEnd); },
+    [cancelSpeech, enqueueSpeech]
   );
 
   useEffect(() => {
     return () => {
+      keepListeningRef.current = false;
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       if (recognitionRef.current) {
-        try {
-          recognitionRef.current.abort();
-        } catch {
-          // no-op
-        }
+        try { recognitionRef.current.abort(); } catch { /* no-op */ }
       }
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     };
   }, []);
 
   return useMemo(
     () => ({
-      isListening,
-      isSpeaking,
-      transcript,
-      startListening,
-      stopListening,
-      speakAiResponse,
-      cancelSpeech,
-      isVoiceSupported,
+      isListening, isSpeaking, transcript, startListening, stopListening,
+      speakAiResponse, enqueueSpeech, cancelSpeech, isVoiceSupported,
     }),
     [
-      isListening,
-      isSpeaking,
-      transcript,
-      startListening,
-      stopListening,
-      speakAiResponse,
-      cancelSpeech,
-      isVoiceSupported,
+      isListening, isSpeaking, transcript, startListening, stopListening,
+      speakAiResponse, enqueueSpeech, cancelSpeech, isVoiceSupported,
     ]
   );
 }

@@ -4,12 +4,31 @@ import { NextResponse } from "next/server";
 
 import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { evaluateInterviewTranscript } from "@/lib/services/evaluator.service";
+import type { StarEvaluationOutput } from "@/lib/validators/evaluator.validator";
 import connectDB from "@/shared/database/db";
 import { verifyAccessToken } from "@/shared/lib/tokens";
 import MockInterview from "@/shared/models/interview.model";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
+}
+
+// Deduplicate concurrent evaluation calls (e.g. React StrictMode double mounts)
+const inFlightEvaluations = new Map<string, Promise<StarEvaluationOutput>>();
+
+async function getOrComputeEvaluation(
+  id: string,
+  turns: Array<{ role: string; content: string }>,
+  jobRole: string
+): Promise<StarEvaluationOutput> {
+  const existing = inFlightEvaluations.get(id);
+  if (existing) return existing;
+
+  const task = evaluateInterviewTranscript(turns, jobRole).finally(() => {
+    inFlightEvaluations.delete(id);
+  });
+  inFlightEvaluations.set(id, task);
+  return task;
 }
 
 async function handleEvaluation(req: NextRequest, context: RouteContext) {
@@ -33,7 +52,7 @@ async function handleEvaluation(req: NextRequest, context: RouteContext) {
     const interview = await MockInterview.findOne({
       _id: id,
       userId: payload.userId,
-    });
+    }).lean();
 
     if (!interview) {
       return NextResponse.json({ error: "Interview not found" }, { status: 404 });
@@ -46,7 +65,6 @@ async function handleEvaluation(req: NextRequest, context: RouteContext) {
       );
     }
 
-    // Return cached evaluation if already calculated
     if (
       typeof interview.overallScore === "number" &&
       interview.starRubric &&
@@ -70,31 +88,32 @@ async function handleEvaluation(req: NextRequest, context: RouteContext) {
     const rateLimitError = enforceRateLimit(req, payload.userId);
     if (rateLimitError) return rateLimitError;
 
-    // Generate new STAR evaluation
-    const evaluation = await evaluateInterviewTranscript(
-      interview.turns,
-      interview.jobRole
-    );
+    const evaluation = await getOrComputeEvaluation(id, interview.turns, interview.jobRole);
 
-    // Persist new evaluation metrics into MongoDB
-    interview.overallScore = evaluation.overallScore;
-    interview.starRubric = evaluation.starRubric;
-    interview.feedbackSummary = evaluation.summary;
-    interview.strengths = evaluation.strengths;
-    interview.growthAreas = evaluation.growthAreas;
-    interview.annotatedTurns = evaluation.annotatedTurns;
-
-    await interview.save();
+    const updated = await MockInterview.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          overallScore: evaluation.overallScore,
+          starRubric: evaluation.starRubric,
+          feedbackSummary: evaluation.summary,
+          strengths: evaluation.strengths,
+          growthAreas: evaluation.growthAreas,
+          annotatedTurns: evaluation.annotatedTurns,
+        },
+      },
+      { new: true }
+    ).lean();
 
     return NextResponse.json(
       {
-        overallScore: interview.overallScore,
-        starRubric: interview.starRubric,
-        feedbackSummary: interview.feedbackSummary,
-        strengths: interview.strengths,
-        growthAreas: interview.growthAreas,
-        annotatedTurns: interview.annotatedTurns,
-        interview,
+        overallScore: evaluation.overallScore,
+        starRubric: evaluation.starRubric,
+        feedbackSummary: evaluation.summary,
+        strengths: evaluation.strengths,
+        growthAreas: evaluation.growthAreas,
+        annotatedTurns: evaluation.annotatedTurns,
+        interview: updated || interview,
         cached: false,
       },
       { status: 200 }

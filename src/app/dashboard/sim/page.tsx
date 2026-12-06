@@ -8,6 +8,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
+import { apiClient } from "@/shared/lib/api-client";
 
 const DIFFICULTY_OPTIONS = [
   {
@@ -49,9 +50,8 @@ export default function SimLaunchpadPage() {
       setLoading(true);
       setError(null);
 
-      const res = await fetch("/api/interviews", {
+      const res = await apiClient<{ interviewId?: string }>("/api/interviews", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           jobRole: jobRole.trim(),
           difficulty,
@@ -59,12 +59,11 @@ export default function SimLaunchpadPage() {
         }),
       });
 
-      const data = (await res.json()) as { interviewId?: string; error?: string };
-      if (!res.ok || !data.interviewId) {
-        throw new Error(data.error || "Failed to start interview session");
+      if (res.error || !res.data?.interviewId) {
+        throw new Error(res.error || "Failed to start interview session");
       }
 
-      router.push(`/dashboard/sim/${data.interviewId}`);
+      router.push(`/dashboard/sim/${res.data.interviewId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to initiate simulation");
       setLoading(false);

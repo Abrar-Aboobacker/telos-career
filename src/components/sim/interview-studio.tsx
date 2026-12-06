@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 
 import { InterviewHeader } from "@/components/sim/interview-header";
 import type { InterviewData } from "@/components/sim/stream-turn";
-import { streamInterviewTurn } from "@/components/sim/stream-turn";
+import { streamInitialQuestion, streamInterviewTurn } from "@/components/sim/stream-turn";
 import { TranscriptFeed, type TranscriptTurn } from "@/components/sim/transcript-feed";
 import { VoiceControls } from "@/components/sim/voice-controls";
 import { WaveformVisualizer } from "@/components/sim/waveform-visualizer";
 import { useInterviewVoice } from "@/hooks/use-interview-voice";
+import { apiClient } from "@/shared/lib/api-client";
+import { extractSpeakableSentences } from "@/shared/lib/voice-utils";
 
 export function InterviewStudio({ interviewId }: { interviewId: string }) {
   const router = useRouter();
@@ -28,32 +30,77 @@ export function InterviewStudio({ interviewId }: { interviewId: string }) {
   const initialSpokenRef = useRef(false);
 
   const voiceRef = useRef(voice);
-  useEffect(() => {
-    voiceRef.current = voice;
-  }, [voice]);
+  useEffect(() => { voiceRef.current = voice; }, [voice]);
+
+  const runAiStream = useCallback(
+    async (startStream: (onChunk: (token: string) => void) => Promise<string>) => {
+      setIsStreaming(true);
+      setStreamingText("");
+      let accumulated = "";
+      let speechBuffer = "";
+
+      try {
+        const finalAnswer = await startStream((token) => {
+          accumulated += token;
+          speechBuffer += token;
+          setStreamingText(accumulated);
+
+          const { sentences, remainder } = extractSpeakableSentences(speechBuffer);
+          speechBuffer = remainder;
+          for (const sentence of sentences) {
+            voiceRef.current.enqueueSpeech(sentence);
+          }
+        });
+
+        if (speechBuffer.trim()) {
+          voiceRef.current.enqueueSpeech(speechBuffer.trim());
+        }
+
+        if (finalAnswer) {
+          setTurns((prev) => [...prev, { role: "ai", content: finalAnswer, timestamp: new Date() }]);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Turn transmission failed");
+      } finally {
+        setIsStreaming(false);
+        setStreamingText("");
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     let isMounted = true;
     async function loadInterview() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/interviews/${interviewId}`);
-        const data = (await res.json()) as { interview?: InterviewData; error?: string };
-        if (!res.ok || !data.interview) throw new Error(data.error || "Failed to load interview");
+        const res = await apiClient<{ interview?: InterviewData }>(`/api/interviews/${interviewId}`);
+        if (res.error || !res.data?.interview) {
+          throw new Error(res.error || "Failed to load interview");
+        }
+        if (!isMounted) return;
 
-        if (isMounted) {
-          setInterview(data.interview);
-          setTurns(data.interview.turns || []);
-          const lastTurn = data.interview.turns?.[data.interview.turns.length - 1];
+        const loadedInterview = res.data.interview;
+        const loadedTurns = loadedInterview.turns || [];
+        setInterview(loadedInterview);
+        setTurns(loadedTurns);
+        setLoading(false);
+
+        if (loadedTurns.length === 0 && loadedInterview.status === "active" && !initialSpokenRef.current) {
+          initialSpokenRef.current = true;
+          void runAiStream((onChunk) => streamInitialQuestion(interviewId, onChunk));
+        } else {
+          const lastTurn = loadedTurns[loadedTurns.length - 1];
           if (lastTurn?.role === "ai" && !initialSpokenRef.current) {
             initialSpokenRef.current = true;
             voiceRef.current.speakAiResponse(lastTurn.content);
           }
         }
       } catch (err) {
-        if (isMounted) setError(err instanceof Error ? err.message : "Error loading session");
-      } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted) {
+          setError(err instanceof Error ? err.message : "Error loading session");
+          setLoading(false);
+        }
       }
     }
     void loadInterview();
@@ -61,7 +108,7 @@ export function InterviewStudio({ interviewId }: { interviewId: string }) {
       isMounted = false;
       voiceRef.current.cancelSpeech();
     };
-  }, [interviewId]);
+  }, [interviewId, runAiStream]);
 
   const handleSubmitResponse = useCallback(
     async (candidateText: string) => {
@@ -71,47 +118,18 @@ export function InterviewStudio({ interviewId }: { interviewId: string }) {
       voice.stopListening();
       voice.cancelSpeech();
       setManualTranscript("");
+      setTurns((prev) => [...prev, { role: "candidate", content: trimmed, timestamp: new Date() }]);
 
-      const candidateTurn: TranscriptTurn = {
-        role: "candidate",
-        content: trimmed,
-        timestamp: new Date(),
-      };
-      setTurns((prev) => [...prev, candidateTurn]);
-      setIsStreaming(true);
-      setStreamingText("");
-
-      try {
-        let accumulated = "";
-        const finalAnswer = await streamInterviewTurn(interviewId, trimmed, (token) => {
-          accumulated += token;
-          setStreamingText(accumulated);
-        });
-
-        if (finalAnswer) {
-          const aiTurn: TranscriptTurn = {
-            role: "ai",
-            content: finalAnswer,
-            timestamp: new Date(),
-          };
-          setTurns((prev) => [...prev, aiTurn]);
-          voice.speakAiResponse(finalAnswer);
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Turn transmission failed");
-      } finally {
-        setIsStreaming(false);
-        setStreamingText("");
-      }
+      await runAiStream((onChunk) => streamInterviewTurn(interviewId, trimmed, onChunk));
     },
-    [interviewId, isStreaming, voice]
+    [interviewId, isStreaming, runAiStream, voice]
   );
 
   const handleConclude = async () => {
     try {
       setIsConcluding(true);
       voice.cancelSpeech();
-      await fetch(`/api/interviews/${interviewId}`, { method: "PATCH" });
+      await apiClient(`/api/interviews/${interviewId}`, { method: "PATCH" });
     } finally {
       setIsConcluding(false);
       router.push(`/dashboard/sim/${interviewId}/report`);
@@ -153,9 +171,12 @@ export function InterviewStudio({ interviewId }: { interviewId: string }) {
         onConclude={handleConclude}
         startTime={interview?.createdAt}
       />
-
       <TranscriptFeed turns={turns} streamingText={streamingText} isStreaming={isStreaming} />
-
+      {error && (
+        <div className="mx-auto mb-2 px-3 py-1.5 rounded border border-rose-500/30 bg-rose-500/10 text-rose-500 text-xs font-mono">
+          {error}
+        </div>
+      )}
       <footer className="shrink-0 p-4 sm:p-6 bg-card/60 backdrop-blur-md border-t border-border/80 space-y-3">
         <WaveformVisualizer isSpeaking={voice.isSpeaking} isListening={voice.isListening} />
         <VoiceControls

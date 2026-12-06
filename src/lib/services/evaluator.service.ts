@@ -1,7 +1,6 @@
-import type { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import dns from "node:dns";
 
-import { getGenAIClient } from "@/lib/services/embedding.service";
 import type { StarEvaluationOutput } from "@/lib/validators/evaluator.validator";
 import { starEvaluationSchema } from "@/lib/validators/evaluator.validator";
 
@@ -10,58 +9,53 @@ if (typeof dns.setDefaultResultOrder === "function") {
 }
 
 const CANDIDATE_MODELS = [
-  "gemini-2.5-pro",
-  "gemini-3.8-flash",
-  "gemini-3.6-flash",
-  "gemini-3.5-flash",
+  "gemini-2.5-flash",
   "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-2.0-flash",
+  "gemini-flash-latest",
+  "gemini-2.5-pro",
 ];
 
-const EVALUATOR_SYSTEM_PROMPT = `You are a calibrated Principal Staff Engineer and Senior Bar Raiser evaluating a candidate's technical interview transcript.
-Assess the conversation rigorously against the STAR framework (Situation, Task, Action, Result) for the target role.
+let evalAiClient: GoogleGenAI | null = null;
+let cachedEvalModel: string | null = null;
 
-Evaluation Rules:
-1. overallScore (1–100): Aggregated rigorous score representing production readiness.
-2. starRubric:
-   - situation (1–10): Clarity of problem context and architecture constraints.
-   - task (1–10): Clear ownership and definition of engineering challenges.
-   - action (1–10): Depth of technical actions taken (protocols, concurrency, data structures, trade-offs).
-   - result (1–10): Concrete outcomes. Deduct points heavily if answers lack metrics, latency figures (p99/p95), throughput (QPS), memory savings, or scale numbers.
-3. strengths: Top 3 sharp observations demonstrating engineering maturity.
-4. growthAreas: Top 3 targeted, actionable recommendations to reach the bar.
-5. annotatedTurns: Array evaluating each candidate response turn:
-   - turnIndex: 1-based index corresponding to candidate turns.
-   - feedback: Specific 1-2 sentence evaluation of that answer.
-   - impactTag: Must be 'strong' | 'needs_work' | 'neutral'.
-6. summary: Exactly 2-paragraph executive overview summarizing the candidate's technical signal, failure-mode awareness, and final hiring recommendation rationale.
-7. Output MUST be valid JSON conforming to the requested schema.`;
-
-async function generateWithFallback(
-  ai: GoogleGenAI,
-  params: Parameters<typeof ai.models.generateContent>[0]
-) {
-  let lastError: unknown;
-  for (const model of CANDIDATE_MODELS) {
-    try {
-      const response = await ai.models.generateContent({
-        ...params,
-        model,
-      });
-      if (response.text) {
-        return response;
-      }
-    } catch (err: unknown) {
-      lastError = err;
+function getEvalGenAIClient(): GoogleGenAI {
+  if (!evalAiClient) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY environment variable is not defined");
     }
+    evalAiClient = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        timeout: 15000,
+        retryOptions: { attempts: 1 },
+      },
+    });
   }
-  if (lastError instanceof Error) {
-    throw lastError;
-  }
-  throw new Error(
-    typeof lastError === "string"
-      ? lastError
-      : "All candidate Gemini models failed to generate evaluation"
-  );
+  return evalAiClient;
+}
+
+const EVALUATOR_SYSTEM_PROMPT = `You are a Principal Staff Engineer evaluating a technical interview transcript against the STAR framework.
+Be concise, calibrated, and metric-focused. Output ONLY valid JSON matching this exact structure:
+{
+  "overallScore": 78,
+  "starRubric": { "situation": 8, "task": 8, "action": 7, "result": 7 },
+  "strengths": ["...", "...", "..."],
+  "growthAreas": ["...", "...", "..."],
+  "annotatedTurns": [{ "turnIndex": 1, "feedback": "1-2 concise sentences.", "impactTag": "strong" }],
+  "summary": "Two short paragraphs summarizing technical signal, failure-mode awareness, and hiring recommendation."
+}
+Rules:
+- overallScore: 1-100; starRubric fields: 1-10 (deduct result points if concrete metrics/latency/scale are missing).
+- strengths & growthAreas: up to 3 concise items each.
+- annotatedTurns: one entry per candidate turn (1-based turnIndex, impactTag is "strong" | "needs_work" | "neutral").`;
+
+function getOrderedModels(): string[] {
+  return cachedEvalModel
+    ? [cachedEvalModel, ...CANDIDATE_MODELS.filter((m) => m !== cachedEvalModel)]
+    : CANDIDATE_MODELS;
 }
 
 /**
@@ -76,35 +70,51 @@ export async function evaluateInterviewTranscript(
     throw new Error("Interview transcript cannot be empty for evaluation");
   }
 
+  const hasCandidateAnswer = turns.some((t) => t.role === "candidate");
+  if (!hasCandidateAnswer) {
+    return {
+      overallScore: 10,
+      starRubric: { situation: 1, task: 1, action: 1, result: 1 },
+      strengths: ["Initiated mock interview simulation"],
+      growthAreas: ["Provide at least one technical response before concluding the interview"],
+      annotatedTurns: [],
+      summary:
+        "The session was concluded before any candidate responses were recorded.\n\nComplete at least 2-3 interview turns so the STAR evaluator can assess technical depth, trade-off reasoning, and measurable outcomes.",
+    };
+  }
+
   const transcriptText = turns
     .map((t, idx) => `[Turn ${idx + 1} - ${t.role.toUpperCase()}]: ${t.content}`)
     .join("\n\n");
 
-  const prompt = `Target Role: ${role}
+  const prompt = `Target Role: ${role}\n\nInterview Transcript:\n${transcriptText}`;
+  const ai = getEvalGenAIClient();
 
-Interview Transcript:
-${transcriptText}
-
-Evaluate this interview according to the Staff Bar Raiser STAR criteria and produce JSON conforming to the schema.`;
-
-  const ai = getGenAIClient();
-  const response = await generateWithFallback(ai, {
-    model: CANDIDATE_MODELS[0],
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      systemInstruction: EVALUATOR_SYSTEM_PROMPT,
-      responseMimeType: "application/json",
-      temperature: 0.2,
-    },
-  });
-
-  const responseText = response.text;
-  if (!responseText) {
-    throw new Error("Gemini returned an empty response for interview evaluation");
+  let lastError: unknown;
+  for (const model of getOrderedModels()) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          systemInstruction: EVALUATOR_SYSTEM_PROMPT,
+          responseMimeType: "application/json",
+          temperature: 0.2,
+          maxOutputTokens: 1200,
+          ...(model === "gemini-2.5-flash" ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        },
+      });
+      if (!response.text) continue;
+      const parsed = starEvaluationSchema.parse(JSON.parse(response.text) as unknown);
+      cachedEvalModel = model;
+      return parsed;
+    } catch (err: unknown) {
+      lastError = err;
+    }
   }
 
-  const rawJson = JSON.parse(responseText) as unknown;
-  return starEvaluationSchema.parse(rawJson);
+  if (lastError instanceof Error) throw lastError;
+  throw new Error("All candidate Gemini models failed to generate evaluation");
 }
 
 export const EvaluatorService = {
@@ -112,4 +122,3 @@ export const EvaluatorService = {
 };
 
 export default EvaluatorService;
-

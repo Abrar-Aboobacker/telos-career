@@ -9,6 +9,7 @@ import { AnnotatedTranscript } from "@/components/sim/annotated-transcript";
 import { EvaluationSummaryCards } from "@/components/sim/evaluation-summary-cards";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
+import { apiClient } from "@/shared/lib/api-client";
 
 interface ReportPayload {
   overallScore: number;
@@ -40,10 +41,9 @@ export function ReportView({ interviewId }: { interviewId: string }) {
     async function loadReport() {
       try {
         setLoading(true);
-        const res = await fetch(`/api/interviews/${interviewId}/evaluate`);
-        const json = (await res.json()) as ReportPayload & { error?: string };
-        if (!res.ok || json.error) throw new Error(json.error || "Failed to load report");
-        if (isMounted) setData(json);
+        const res = await apiClient<ReportPayload>(`/api/interviews/${interviewId}/evaluate`);
+        if (res.error || !res.data) throw new Error(res.error || "Failed to load report");
+        if (isMounted) setData(res.data);
       } catch (err) {
         if (isMounted) setError(err instanceof Error ? err.message : "Error evaluating session");
       } finally {

@@ -1,7 +1,6 @@
-import type { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import dns from "node:dns";
 
-import { getGenAIClient } from "@/lib/services/embedding.service";
 import type { InterviewTurnItem } from "@/lib/validators/interview.validator";
 
 if (typeof dns.setDefaultResultOrder === "function") {
@@ -9,38 +8,52 @@ if (typeof dns.setDefaultResultOrder === "function") {
 }
 
 const CANDIDATE_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3.6-flash",
-  "gemini-3.5-flash",
+  "gemini-2.5-flash",
+  "gemini-2.0-flash",
+  "gemini-flash-latest",
   "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
 ];
 
-async function generateWithFallback(
-  ai: GoogleGenAI,
-  params: Parameters<typeof ai.models.generateContent>[0]
-) {
-  let lastError: unknown;
-  for (const model of CANDIDATE_MODELS) {
-    try {
-      const response = await ai.models.generateContent({
-        ...params,
-        model,
-      });
-      if (response.text) {
-        return response;
-      }
-    } catch (err: unknown) {
-      lastError = err;
+let fastAiClient: GoogleGenAI | null = null;
+let cachedWorkingModel: string | null = null;
+
+function getFastGenAIClient(): GoogleGenAI {
+  if (!fastAiClient) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY environment variable is not defined");
     }
+    fastAiClient = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        timeout: 15000,
+        retryOptions: {
+          attempts: 2,
+          initialDelay: 0.3,
+          httpStatusCodes: [408, 429, 500, 502, 503, 504],
+        },
+      },
+    });
   }
-  if (lastError instanceof Error) {
-    throw lastError;
-  }
-  throw new Error(
-    typeof lastError === "string"
-      ? lastError
-      : "All candidate Gemini models failed to generate interview content"
-  );
+  return fastAiClient;
+}
+
+function getOrderedModels(): string[] {
+  return cachedWorkingModel
+    ? [cachedWorkingModel, ...CANDIDATE_MODELS.filter((m) => m !== cachedWorkingModel)]
+    : CANDIDATE_MODELS;
+}
+
+function buildConfig(model: string, systemInstruction: string) {
+  return {
+    systemInstruction,
+    temperature: 0.3,
+    // Disable reasoning tokens on 2.5-flash for minimal time-to-first-token
+    ...(model.startsWith("gemini-2.5-flash") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+  };
 }
 
 /**
@@ -82,84 +95,70 @@ Interview Transcript So Far:
 ${historyText}`;
 }
 
-/**
- * Generates an opening technical question tailored to the target role and difficulty.
- */
-export async function getInitialInterviewQuestion(
-  jobRole: string,
-  difficulty: string
-): Promise<string> {
+function buildInitialQuestionPrompt(jobRole: string, difficulty: string): string {
   const role = jobRole.trim() || "Full Stack Software Engineer";
   const level = difficulty.trim() || "mid";
-  const systemInstruction = buildInterviewerPrompt(role, level);
-
-  const prompt = `Initiate the technical interview for the ${role} position (${level} level).
+  return `Initiate the technical interview for the ${role} position (${level} level).
 Requirements:
 - Ask a sharp, realistic opening technical scenario or architectural question tailored specifically to this role and difficulty tier.
 - Do NOT use generic icebreakers (e.g., "Tell me about yourself" or "Walk me through your resume").
 - Output ONLY the interview question text directly to the candidate.`;
-
-  const ai = getGenAIClient();
-  const response = await generateWithFallback(ai, {
-    model: CANDIDATE_MODELS[0],
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      systemInstruction,
-      temperature: 0.3,
-    },
-  });
-
-  const question = response.text?.trim();
-  if (!question) {
-    throw new Error("Gemini returned an empty response for initial interview question");
-  }
-
-  return question;
 }
 
 /**
- * Generates the interviewer's next response or probing follow-up based on candidate answer.
+ * Streams the interviewer's opening question or next adaptive follow-up turn.
  */
-export async function processInterviewTurn(
-  jobRole: string,
-  difficulty: string,
-  pastTurns: InterviewTurnItem[],
-  candidateResponse: string,
-  resumeContext?: string
-): Promise<string> {
-  const systemInstruction = buildInterviewerPrompt(
-    jobRole,
-    difficulty,
-    pastTurns,
-    resumeContext
-  );
+export async function streamInterviewTurnResponse(params: {
+  jobRole: string;
+  difficulty: string;
+  turns: Array<{ role: "ai" | "candidate"; content: string }>;
+  resumeContext?: string;
+  isInit?: boolean;
+}): Promise<AsyncIterable<{ text?: string }>> {
+  const { jobRole, difficulty, turns, resumeContext, isInit } = params;
+  const systemInstruction = buildInterviewerPrompt(jobRole, difficulty, turns, resumeContext);
 
-  const prompt = `Candidate Response: "${candidateResponse}"
+  const mappedTurns = turns.map((turn) => ({
+    role: turn.role === "candidate" ? "user" : "model",
+    parts: [{ text: turn.content }],
+  }));
 
-Evaluate this response according to your rules (including the Shallow Answer Detector) and provide your next response or probing question.`;
-
-  const ai = getGenAIClient();
-  const response = await generateWithFallback(ai, {
-    model: CANDIDATE_MODELS[0],
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      systemInstruction,
-      temperature: 0.3,
-    },
-  });
-
-  const nextTurn = response.text?.trim();
-  if (!nextTurn) {
-    throw new Error("Gemini returned an empty response for interview turn");
+  // Gemini requires the first turn in contents to have role "user"
+  if (!isInit && mappedTurns[0]?.role === "model") {
+    mappedTurns.unshift({
+      role: "user",
+      parts: [{ text: buildInitialQuestionPrompt(jobRole, difficulty) }],
+    });
   }
 
-  return nextTurn;
+  const contents = isInit
+    ? [{ role: "user", parts: [{ text: buildInitialQuestionPrompt(jobRole, difficulty) }] }]
+    : mappedTurns;
+
+  const ai = getFastGenAIClient();
+  let lastError: unknown;
+  for (const model of getOrderedModels()) {
+    try {
+      const responseStream = await ai.models.generateContentStream({
+        model,
+        contents,
+        config: buildConfig(model, systemInstruction),
+      });
+      if (responseStream) {
+        cachedWorkingModel = model;
+        return responseStream;
+      }
+    } catch (err: unknown) {
+      lastError = err;
+    }
+  }
+  const msg = lastError instanceof Error ? lastError.message : "Failed to establish AI streaming connection";
+  throw new Error(msg);
 }
 
 export const InterviewMachineService = {
   buildInterviewerPrompt,
-  getInitialInterviewQuestion,
-  processInterviewTurn,
+  streamInterviewTurnResponse,
 };
 
 export default InterviewMachineService;
