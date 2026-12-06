@@ -28,11 +28,11 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
     {
       label: "ATS SEMANTIC MATCH",
       value: `${telemetry?.atsSemanticMatch ?? 0}%`,
-      subtext: "TelosDelta vector similarity",
+      subtext: "Job description keyword & skill match",
       icon: Compass,
       isMono: true,
       accent: "text-emerald-500 dark:text-emerald-400",
-      badge: "TELOSDELTA",
+      badge: "SKILL MATCH",
     },
     {
       label: "ACTIVE GAPS TO CLOSE",
@@ -52,7 +52,7 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
       accent: telemetry?.starAverage
         ? "text-emerald-500 dark:text-emerald-400"
         : "text-muted-foreground",
-      badge: "STAR RUBRIC",
+      badge: "INTERVIEWS",
     },
   ];
 

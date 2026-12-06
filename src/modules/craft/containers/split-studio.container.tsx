@@ -47,13 +47,13 @@ export function SplitStudioContainer({ initialData, targetRole }: SplitStudioPro
         <div className="flex items-center gap-4">
           <div>
             <h2 className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
-              TelosCraft Document Studio
+              Resume & Cover Letter Studio
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted border border-border text-muted-foreground font-medium">
-                ATS COMPLIANT
+                ATS OPTIMIZED
               </span>
             </h2>
             <p className="text-[11px] text-muted-foreground">
-              Deterministic single-column resume studio & Google XYZ bullet quantifier.
+              Build and optimize your ATS-ready resume and tailored cover letters with Google XYZ quantification.
             </p>
           </div>
 

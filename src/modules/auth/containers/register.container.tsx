@@ -43,7 +43,7 @@ export function RegisterContainer() {
       return;
     }
 
-    router.push("/dashboard");
+    router.push("/onboarding");
     router.refresh();
   };
 

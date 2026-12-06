@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
 
     if (!resumeText) {
       return NextResponse.json(
-        { error: "No resume text found. Please provide resume text or upload one in TelosCraft first." },
+        { error: "No resume text found. Please provide resume text or upload one in Resume Studio first." },
         { status: 400 }
       );
     }

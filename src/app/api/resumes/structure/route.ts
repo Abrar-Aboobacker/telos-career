@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
 import { parseResumeToJSON } from "@/modules/craft/services/gemini.service";
-import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 
 export async function POST(req: NextRequest) {

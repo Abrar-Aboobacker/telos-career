@@ -27,11 +27,11 @@ export function ActiveSprintWidget({ activeSprint, targetRole }: ActiveSprintWid
                   No Active 4-Week Learning Roadmap
                 </span>
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
-                  TELOSDELTA
+                  SKILL ROADMAP
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-1 max-w-xl leading-relaxed">
-                Run a vector gap analysis comparing your resume against target job description embeddings to generate an intense, 4-week architectural milestone progression.
+                Run a skill gap analysis comparing your resume against target job requirements to generate a structured, 4-week learning progression.
               </p>
             </div>
           </div>
@@ -43,7 +43,7 @@ export function ActiveSprintWidget({ activeSprint, targetRole }: ActiveSprintWid
               className: "font-mono text-xs shrink-0 flex items-center gap-1.5",
             })}
           >
-            <span>Launch TelosDelta</span>
+            <span>View Skill Roadmap</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>

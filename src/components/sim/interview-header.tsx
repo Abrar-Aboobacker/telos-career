@@ -79,7 +79,7 @@ export function InterviewHeader({
             </Badge>
           </div>
           <span className="text-[11px] font-mono text-muted-foreground/80">
-            TelosSim Technical Bar-Raiser
+            AI Technical Interview Studio
           </span>
         </div>
       </div>

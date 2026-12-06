@@ -77,15 +77,14 @@ export default function SimLaunchpadPage() {
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-              TelosSim Adaptive Engine
+              AI Voice Interview Practice
             </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Technical Bar-Raiser Simulation
+            Technical Mock Interview Studio
           </h1>
           <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-            Practice real-time technical interviews with an adaptive AI Hiring Manager evaluating your depth,
-            architectural trade-offs, and failure mode awareness.
+            Practice live technical interviews with an adaptive AI interviewer who asks probing follow-ups and provides calibrated STAR evaluation feedback.
           </p>
         </div>
 

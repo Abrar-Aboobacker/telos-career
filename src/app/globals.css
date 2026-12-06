@@ -116,10 +116,27 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-size: 17px;
+    @apply font-sans;
+  }
+  @media (min-width: 1440px) {
+    html {
+      font-size: 17.5px;
+    }
+  }
   body {
     @apply bg-background text-foreground transition-colors duration-150;
   }
-  html {
-    @apply font-sans;
+
+  /* Scale micro labels and badges for improved legibility */
+  .text-\[9px\] {
+    font-size: 0.6875rem;
+  }
+  .text-\[10px\] {
+    font-size: 0.75rem;
+  }
+  .text-\[11px\] {
+    font-size: 0.8125rem;
   }
 }
