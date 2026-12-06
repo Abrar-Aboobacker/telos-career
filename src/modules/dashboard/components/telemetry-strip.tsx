@@ -1,4 +1,4 @@
-import { FileCheck2, Flame,GitPullRequestDraft, Target } from "lucide-react";
+import { Compass, Flame, GitPullRequestDraft, Target } from "lucide-react";
 
 import type { DashboardTelemetryData } from "../repositories/dashboard.repository";
 
@@ -7,42 +7,52 @@ interface TelemetryStripProps {
 }
 
 export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
+  const readiness = telemetry?.readinessScore ?? 0;
+  const readinessColor =
+    readiness >= 75
+      ? "text-emerald-500 dark:text-emerald-400"
+      : readiness >= 50
+      ? "text-amber-500 dark:text-amber-400"
+      : "text-foreground";
+
   const metrics = [
     {
-      label: "TARGET ROLE",
-      value: telemetry?.targetRole ?? "Full Stack AI Engineer",
-      subtext: "Primary track target",
+      label: "TARGET ROLE READINESS",
+      value: `${readiness}%`,
+      subtext: telemetry?.targetRole || "Full Stack AI Engineer",
       icon: Target,
-      isMono: false,
-      accent: "text-foreground",
-      badge: "LIVE TRACK",
+      isMono: true,
+      accent: readinessColor,
+      badge: "COMPOSITE",
     },
     {
-      label: "ATS VECTOR MATCH",
-      value: `${telemetry?.vectorMatch ?? 82}%`,
-      subtext: "Cosine similarity against target JD",
-      icon: FileCheck2,
+      label: "ATS SEMANTIC MATCH",
+      value: `${telemetry?.atsSemanticMatch ?? 0}%`,
+      subtext: "Job description keyword & skill match",
+      icon: Compass,
       isMono: true,
       accent: "text-emerald-500 dark:text-emerald-400",
-      badge: "+4.2% vs avg",
+      badge: "SKILL MATCH",
     },
     {
-      label: "DIFFERENTIATOR GAPS",
-      value: `${telemetry?.differentiators ?? 2} Critical`,
-      subtext: "High-ROI interview leverage skills",
+      label: "ACTIVE GAPS TO CLOSE",
+      value: `${telemetry?.activeGapsCount ?? 0} Critical`,
+      subtext: `${telemetry?.totalGapsCount ?? 0} total skills mapped`,
       icon: GitPullRequestDraft,
       isMono: true,
       accent: "text-amber-500 dark:text-amber-400",
-      badge: "2 MILESTONES",
+      badge: "ROADMAP",
     },
     {
-      label: "STAR RUBRIC AVG",
-      value: telemetry?.starAvg ?? "8.3/10",
-      subtext: "Situation, Task, Action, Result",
+      label: "MOCK INTERVIEW PERFORMANCE",
+      value: telemetry?.starAverage ? `${telemetry.starAverage}/10` : "No Sessions",
+      subtext: `${telemetry?.interviewCount ?? 0} completed session${telemetry?.interviewCount === 1 ? "" : "s"}`,
       icon: Flame,
       isMono: true,
-      accent: "text-emerald-500 dark:text-emerald-400",
-      badge: "SIMULATED",
+      accent: telemetry?.starAverage
+        ? "text-emerald-500 dark:text-emerald-400"
+        : "text-muted-foreground",
+      badge: "INTERVIEWS",
     },
   ];
 
@@ -53,9 +63,8 @@ export function TelemetryStrip({ telemetry }: TelemetryStripProps) {
         return (
           <div
             key={idx}
-            className="group relative bg-card border border-border p-4 rounded-lg overflow-hidden transition-all duration-200 hover:border-foreground/20 hover:shadow-sm"
+            className="group relative bg-card border border-border p-4 rounded-lg overflow-hidden transition-all duration-200 hover:border-foreground/20 hover:shadow-xs"
           >
-            {/* Subtle Linear top border glow */}
             <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-foreground/10 to-transparent group-hover:via-foreground/20 transition-all" />
 
             <div className="flex items-center justify-between text-muted-foreground mb-2.5">

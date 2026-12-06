@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 
 import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
 
+import { ActiveSprintWidget } from "../components/active-sprint-widget";
 import { ModuleLaunchers } from "../components/module-launchers";
 import { TelemetryStrip } from "../components/telemetry-strip";
 import { DashboardService } from "../services/dashboard.service";
@@ -27,7 +28,13 @@ export async function DashboardOverviewContainer() {
   return (
     <div className="space-y-6 max-w-6xl">
       <TelemetryStrip telemetry={telemetry} />
+      <ActiveSprintWidget
+        activeSprint={telemetry?.activeSprint ?? null}
+        targetRole={telemetry?.targetRole}
+      />
       <ModuleLaunchers />
     </div>
   );
 }
+
+export default DashboardOverviewContainer;

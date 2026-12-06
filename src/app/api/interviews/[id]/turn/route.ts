@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { getGenAIClient } from "@/lib/services/embedding.service";
 import { buildInterviewerPrompt } from "@/lib/services/interview-machine.service";
 import connectDB from "@/shared/database/db";
@@ -36,6 +37,9 @@ export async function POST(req: NextRequest, context: RouteContext) {
     if (!payload?.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const rateLimitError = enforceRateLimit(req, payload.userId);
+    if (rateLimitError) return rateLimitError;
 
     const { id } = await context.params;
     if (!id || !mongoose.Types.ObjectId.isValid(id)) {

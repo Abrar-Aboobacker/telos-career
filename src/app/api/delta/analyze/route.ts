@@ -2,6 +2,7 @@ import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { analyzeSkillGaps } from "@/lib/services/delta.service";
 import { generateEmbedding } from "@/lib/services/embedding.service";
 import { generateLearningRoadmap } from "@/lib/services/roadmap.service";
@@ -30,6 +31,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const userId = payload.userId;
+
+    const rateLimitError = enforceRateLimit(req, userId);
+    if (rateLimitError) return rateLimitError;
 
     const body = (await req.json()) as unknown;
     const validation = analyzePayloadSchema.safeParse(body);
@@ -60,7 +64,7 @@ export async function POST(req: NextRequest) {
 
     if (!resumeText) {
       return NextResponse.json(
-        { error: "No resume text found. Please provide resume text or upload one in TelosCraft first." },
+        { error: "No resume text found. Please provide resume text or upload one in Resume Studio first." },
         { status: 400 }
       );
     }

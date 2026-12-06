@@ -1,6 +1,7 @@
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 
+import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { CoverLetterRepository } from "@/modules/craft/repositories/cover-letter.repository";
 import { ResumeRepository } from "@/modules/craft/repositories/resume.repository";
 import { generateCoverLetter } from "@/modules/craft/services/cover-letter.service";
@@ -30,6 +31,9 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    const rateLimitError = enforceRateLimit(req, userId);
+    if (rateLimitError) return rateLimitError;
 
     const body = (await req.json()) as unknown;
     const parsed = coverLetterInputSchema.safeParse(body);

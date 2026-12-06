@@ -27,6 +27,11 @@ export function InterviewStudio({ interviewId }: { interviewId: string }) {
   const activeTranscript = voice.transcript || manualTranscript;
   const initialSpokenRef = useRef(false);
 
+  const voiceRef = useRef(voice);
+  useEffect(() => {
+    voiceRef.current = voice;
+  }, [voice]);
+
   useEffect(() => {
     let isMounted = true;
     async function loadInterview() {
@@ -42,7 +47,7 @@ export function InterviewStudio({ interviewId }: { interviewId: string }) {
           const lastTurn = data.interview.turns?.[data.interview.turns.length - 1];
           if (lastTurn?.role === "ai" && !initialSpokenRef.current) {
             initialSpokenRef.current = true;
-            voice.speakAiResponse(lastTurn.content);
+            voiceRef.current.speakAiResponse(lastTurn.content);
           }
         }
       } catch (err) {
@@ -54,9 +59,9 @@ export function InterviewStudio({ interviewId }: { interviewId: string }) {
     void loadInterview();
     return () => {
       isMounted = false;
-      voice.cancelSpeech();
+      voiceRef.current.cancelSpeech();
     };
-  }, [interviewId, voice]);
+  }, [interviewId]);
 
   const handleSubmitResponse = useCallback(
     async (candidateText: string) => {

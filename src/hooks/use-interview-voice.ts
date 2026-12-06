@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import type {
   SpeechRecognitionEventLike,
@@ -165,16 +165,28 @@ export function useInterviewVoice(): UseInterviewVoiceReturn {
     };
   }, []);
 
-  return {
-    isListening,
-    isSpeaking,
-    transcript,
-    startListening,
-    stopListening,
-    speakAiResponse,
-    cancelSpeech,
-    isVoiceSupported,
-  };
+  return useMemo(
+    () => ({
+      isListening,
+      isSpeaking,
+      transcript,
+      startListening,
+      stopListening,
+      speakAiResponse,
+      cancelSpeech,
+      isVoiceSupported,
+    }),
+    [
+      isListening,
+      isSpeaking,
+      transcript,
+      startListening,
+      stopListening,
+      speakAiResponse,
+      cancelSpeech,
+      isVoiceSupported,
+    ]
+  );
 }
 
 export default useInterviewVoice;

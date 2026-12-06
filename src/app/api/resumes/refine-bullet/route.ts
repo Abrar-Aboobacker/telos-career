@@ -1,6 +1,7 @@
 import type { NextRequest} from "next/server";
 import { NextResponse } from "next/server";
 
+import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { refineBulletWithXYZ } from "@/modules/craft/services/gemini.service";
 import { bulletInputSchema } from "@/modules/craft/validators/bullet.validator";
 import { verifyAccessToken, verifyRefreshToken } from "@/shared/lib/tokens";
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    const rateLimitError = enforceRateLimit(req, userId);
+    if (rateLimitError) return rateLimitError;
 
     const body = (await req.json()) as unknown;
     const parsed = bulletInputSchema.safeParse(body);

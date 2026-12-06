@@ -80,11 +80,10 @@ export default function Home() {
               <Compass className="h-4 w-4" />
             </div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground font-mono">
-              TelosDelta Engine
+              Skill Gap & Roadmap
             </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Vector cosine gap analysis mapping your candidate profile against target JD
-              embeddings.
+              Compare your current profile against any target job description, pinpoint missing skills, and follow a 4-week learning roadmap.
             </p>
           </div>
 
@@ -93,10 +92,10 @@ export default function Home() {
               <FileText className="h-4 w-4" />
             </div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground font-mono">
-              TelosCraft Studio
+              Resume & Cover Letter Studio
             </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Deterministic single-column resume studio with Google XYZ bullet quantification.
+              Build an ATS-ready single-column resume, quantify bullet achievements with Google&apos;s XYZ formula, and generate tailored cover letters.
             </p>
           </div>
 
@@ -105,11 +104,10 @@ export default function Home() {
               <Mic className="h-4 w-4" />
             </div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground font-mono">
-              TelosSim Studio
+              AI Mock Interview
             </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Adaptive dynamic technical probing evaluating candidate depth across the STAR
-              matrix.
+              Practice real-time technical interviews with interactive voice, answer adaptive follow-up probes, and get STAR rubric scoring.
             </p>
           </div>
         </div>

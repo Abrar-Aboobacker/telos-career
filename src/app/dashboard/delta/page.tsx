@@ -20,7 +20,7 @@ interface DeltaAnalysisResult {
   roadmapId: string;
 }
 
-export default function TelosDeltaPage() {
+export default function SkillGapRoadmapPage() {
   const [targetRole, setTargetRole] = useState("Full Stack AI Engineer");
   const [jobDescription, setJobDescription] = useState("");
   const [rawResumeText, setRawResumeText] = useState("");
@@ -69,13 +69,13 @@ export default function TelosDeltaPage() {
           <div>
             <h2 className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
               <Compass className="h-4 w-4 text-emerald-500" />
-              TelosDelta Intelligence Engine
+              Skill Gap Analyzer & Learning Roadmap
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-medium">
-                VECTOR COSINE MATCH
+                AI SKILL MATCH
               </span>
             </h2>
             <p className="text-[11px] text-muted-foreground mt-0.5">
-              Paste a target job description to compute vector gap similarity and 4-week progression.
+              Paste a target job description to identify missing competencies and generate a personalized 4-week learning roadmap.
             </p>
           </div>
           <button
@@ -175,15 +175,11 @@ export default function TelosDeltaPage() {
                   <div className="text-[10px] text-muted-foreground uppercase">Matched</div>
                 </div>
                 <div className="p-2 rounded bg-muted/30 border border-border">
-                  <div className="text-base font-bold text-amber-500">
-                    {result.missingSkills.filter((s) => s.tier === "differentiator").length}
-                  </div>
+                  <div className="text-base font-bold text-amber-500">{result.missingSkills.filter((s) => s.tier === "differentiator").length}</div>
                   <div className="text-[10px] text-muted-foreground uppercase">Differentiators</div>
                 </div>
                 <div className="p-2 rounded bg-muted/30 border border-border">
-                  <div className="text-base font-bold text-foreground">
-                    {result.missingSkills.filter((s) => s.tier === "baseline").length}
-                  </div>
+                  <div className="text-base font-bold text-foreground">{result.missingSkills.filter((s) => s.tier === "baseline").length}</div>
                   <div className="text-[10px] text-muted-foreground uppercase">Baselines</div>
                 </div>
               </div>

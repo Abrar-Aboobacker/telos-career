@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { enforceRateLimit } from "@/lib/middleware/rate-limit";
 import { getInitialInterviewQuestion } from "@/lib/services/interview-machine.service";
 import { startInterviewSchema } from "@/lib/validators/interview.validator";
 import connectDB from "@/shared/database/db";
@@ -18,6 +19,9 @@ export async function POST(req: NextRequest) {
     if (!payload?.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const rateLimitError = enforceRateLimit(req, payload.userId);
+    if (rateLimitError) return rateLimitError;
 
     const body = (await req.json()) as unknown;
     const validation = startInterviewSchema.safeParse(body);
